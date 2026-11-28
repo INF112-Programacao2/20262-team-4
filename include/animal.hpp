@@ -23,7 +23,7 @@ class Animal {
         Animal(int codigo, std::string nome, std::string especie, std::string raca,
                int idade, std::string porte, std::string caracteristicaPrincipal,
                std::string status);
-        ~Animal();
+        virtual ~Animal();
 
         int getCodigo() const;
         std::string getNome() const;
@@ -44,8 +44,7 @@ class Animal {
         void setStatus(std::string status);
 
         static bool statusValido(const std::string &status);
-
-        void fornecerDados() const;
+        virtual void fornecerDados() const;
         void atualizarStatus(std::string novoStatus);
         bool estaDisponivelParaAdocao() const;
 };

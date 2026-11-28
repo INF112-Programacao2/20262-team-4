@@ -117,8 +117,7 @@ void Animal::fornecerDados() const {
               << "Idade: " << idade << " ano(s)\n"
               << "Porte: " << porte << "\n"
               << "Caracteristica Principal: " << caracteristicaPrincipal << "\n"
-              << "Status: " << status << "\n"
-              << "-----------------------" << std::endl;
+              << "Status: " << status << "\n";
 }
 
 void Animal::atualizarStatus(std::string novoStatus) {
