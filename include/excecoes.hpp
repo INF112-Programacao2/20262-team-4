@@ -45,7 +45,7 @@ class LimiteFavoritosException : public AbrigoException {
         explicit LimiteFavoritosException(int limite);
 };
 
-// operacao (registrar, aprovar, recusar, cancelar) nao permitida para o status atual da ADOCAO
+// operacao (registrar, aprovar, recusar, cancelar) nao permitida 
 class AdocaoOperacaoInvalidaException : public AbrigoException{
 public:
     explicit AdocaoOperacaoInvalidaException(const std::string &operacao, const std::string &Status);
