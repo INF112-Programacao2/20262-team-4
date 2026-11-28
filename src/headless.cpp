@@ -1,10 +1,14 @@
 #include <stdexcept>
 #include <string>
 #include <vector>
+#include <iomanip>
 #include "headless.hpp"
 #include "registroMedico.hpp"
 #include "doacao.hpp"
 #include "visita.hpp"
+#include "animal.hpp"
+#include "cao.hpp"
+#include "gato.hpp"
 
 static int buscarPosicaoVisita(const std::vector<Visita>& visitas, int codigo){
     int posicaoEncontrada = -1;
@@ -20,11 +24,34 @@ static int buscarPosicaoVisita(const std::vector<Visita>& visitas, int codigo){
     return posicaoEncontrada;
 }
 
+static int buscarPosicaoAnimal(const std::vector<Animal*>& animais, int codigo){
+    int posicaoEncontrada=-1;
+    for(int i=0; i< (int)animais.size(); i++){
+        if(animais[i] != nullptr && animais[i]->getCodigo() ==codigo){
+            posicaoEncontrada = i;
+            break;
+        }
+    }
+    if(posicaoEncontrada == -1){
+        throw std::invalid_argument("Animal nao encontrado.");
+    }
+    return posicaoEncontrada;
+}
+
+static void liberarAnimais(std::vector<Animal*>& animais){
+    for(int i=0;i<(int)animais.size();i++){
+        delete animais[i];
+        animais[i] = nullptr;
+    }
+    animais.clear();
+}
+
 void Headless::executar(std::ifstream& entrada, std::ofstream& saida){
     std::string comando;
     std::vector<Visita> visitas;
+    std::vector<Animal*> animais;
 
-    saida << "== MODO HEADLESS ==" << std::endl;
+    saida << "=== MODO HEADLESS ===" << std::endl;
 
     while(entrada >> comando){
         try{
@@ -32,14 +59,77 @@ void Headless::executar(std::ifstream& entrada, std::ofstream& saida){
                 saida << "OK: Sistema ativo." << std::endl;
             } 
             //PARTE DE CADASTRO DE ANIMAIS:
+            else if (comando == "CAD_GATO"){
+                std::string nome, raca, caracteristica, status, porte;
+                int idade, codigo;
+                if(!(entrada >> codigo >> idade >> porte >> std::quoted(status) >> raca >> caracteristica)){
+                    throw std::invalid_argument("Dados invalidos para CAD_GATO");
+                }
+                entrada.ignore(1, ' ');
+                std::getline(entrada, nome);
+                if(nome.empty()){
+                    throw std::invalid_argument("Nome vazio para CAD_GATO.");
+                }
+                Animal* novoGato = new Gato(codigo, nome, raca, idade, porte, caracteristica, status);
+                animais.push_back(novoGato);
+                saida << "OK: Gato codigo " << novoGato->getCodigo() << " (" << novoGato->getNome() << ") cadastrado. " << std::endl;
+            } 
             else if (comando == "CAD_CAO"){
-                std::string nome, raca;
-                int idade;
-                if(!(entrada >> nome >> raca >> idade)){
+                std::string nome, raca, caracteristica, status, porte;
+                int idade, codigo, adestradoInt;
+                if(!(entrada >> codigo >> idade >> porte >> std::quoted(status) >> adestradoInt >> raca >> caracteristica)){
                     throw std::invalid_argument("Dados invalidos para CAD_CAO");
                 }
-                saida << "OK: Cao " << nome << " (" << raca << ", " << idade << " anos)" << std::endl;
+                entrada.ignore(1, ' ');
+                std::getline(entrada, nome);
+                if(nome.empty()){
+                    throw std::invalid_argument("Nome vazio para CAD_CAO.");
+                }
+                bool adestrado (adestradoInt);
+                Animal* novoCao = new Cao(codigo, nome, raca, idade, porte, caracteristica, status, adestrado);
+                animais.push_back(novoCao);
+                saida << "OK: Cao codigo " << novoCao->getCodigo() << " (" << novoCao->getNome() << ") cadastrado. " << std::endl;
             } 
+            else if(comando == "ANIMAL_STATUS"){
+                int codigo;
+                std::string novoStatus;
+                if(!(entrada >> codigo >> novoStatus)){
+                    throw std::invalid_argument("Dados invalidos para ANIMAL_STATUS.");
+                }
+                int pos = buscarPosicaoAnimal(animais, codigo);
+                animais[pos]->atualizarStatus(novoStatus);
+                saida << "OK: Status do animal " << codigo << " atualizado para " << animais[pos]->getStatus() << std::endl;
+            }
+            else if(comando == "ANIMAL_DISPONIVEL"){
+                int codigo;
+                if(!(entrada >> codigo)){
+                    throw std::invalid_argument("Codigo invalido para ANIMAL_DISPONIVEL.");
+                }
+                int pos = buscarPosicaoAnimal(animais, codigo);
+                if(animais[pos]->estaDisponivelParaAdocao()){
+                    saida << "OK: Animal " << codigo << " disponivel para adocao." << std::endl;
+                }
+                else
+                    saida << "Animal " << codigo << " nao esta disponivel para adocao." << std::endl;
+            }
+            else if(comando == "ANIMAL_ADESTRADO"){
+                int codigo, adestradoInt;
+                if(!(entrada >> codigo >> adestradoInt)){
+                    throw std::invalid_argument("Dados invalidos para ANIMAL_ADESTRADO.");
+                }
+                int pos = buscarPosicaoAnimal(animais, codigo);
+                Cao* cao = dynamic_cast<Cao*>(animais[pos]);
+                if(cao == nullptr){
+                    throw std::invalid_argument("Animal nao e um cao.");
+                }
+                bool adestrado(adestradoInt);
+                cao->setAdestrado(adestrado);
+                if(cao->getAdestrado()){
+                    saida << "OK: Adestramento do cao " << codigo << " atualizado para 'adestrado'." << std::endl;
+                }
+                else
+                    saida << "OK: Adestramento do cao " << codigo << " atualizado para 'nao adestrado'." << std::endl;
+            }
             //PARTE DE REGISTRO MEDICO:
             else if(comando == "REG_MED"){
                 int codAnimal;
@@ -174,6 +264,6 @@ void Headless::executar(std::ifstream& entrada, std::ofstream& saida){
             }
         }
     }
-
+    liberarAnimais(animais);
     saida << "=== FIM MODO HEADLESS ===" << std::endl;
 }
