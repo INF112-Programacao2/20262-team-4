@@ -3,8 +3,8 @@
 
 Cao::Cao(int codigo, std::string nome, std::string raca, int idade,
          std::string porte, std::string caracteristicaPrincipal,
-         std::string status, bool castrado, bool adestrado)
-    : Animal(codigo, nome, "Cao", raca, idade, porte, caracteristicaPrincipal, status, castrado) {
+         std::string status, bool adestrado)
+    : Animal(codigo, nome, "Cao", raca, idade, porte, caracteristicaPrincipal, status) {
     setAdestrado(adestrado);
 }
 

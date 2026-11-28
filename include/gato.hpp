@@ -7,7 +7,7 @@ class Gato : public Animal {
     public:
         Gato(int codigo, std::string nome, std::string raca, int idade,
              std::string porte, std::string caracteristicaPrincipal,
-             std::string status, bool castrado);
+             std::string status);
         ~Gato();
 
         void fornecerDados() const override;
