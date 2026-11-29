@@ -3,53 +3,13 @@
 #include <vector>
 #include <iomanip>
 #include "headless.hpp"
+#include "abrigo.hpp"
 #include "registroMedico.hpp"
 #include "doacao.hpp"
-#include "visita.hpp"
-#include "animal.hpp"
-#include "cao.hpp"
-#include "gato.hpp"
-
-static int buscarPosicaoVisita(const std::vector<Visita>& visitas, int codigo){
-    int posicaoEncontrada = -1;
-    for(int i = 0; i < (int)visitas.size(); i++){
-        if(visitas[i].getCodigo() == codigo){
-            posicaoEncontrada = i;
-            break;
-        }
-    }
-    if(posicaoEncontrada == -1){
-        throw std::invalid_argument("Visita nao encontrada.");
-    }
-    return posicaoEncontrada;
-}
-
-static int buscarPosicaoAnimal(const std::vector<Animal*>& animais, int codigo){
-    int posicaoEncontrada=-1;
-    for(int i=0; i< (int)animais.size(); i++){
-        if(animais[i] != nullptr && animais[i]->getCodigo() ==codigo){
-            posicaoEncontrada = i;
-            break;
-        }
-    }
-    if(posicaoEncontrada == -1){
-        throw std::invalid_argument("Animal nao encontrado.");
-    }
-    return posicaoEncontrada;
-}
-
-static void liberarAnimais(std::vector<Animal*>& animais){
-    for(int i=0;i<(int)animais.size();i++){
-        delete animais[i];
-        animais[i] = nullptr;
-    }
-    animais.clear();
-}
 
 void Headless::executar(std::ifstream& entrada, std::ofstream& saida){
     std::string comando;
-    std::vector<Visita> visitas;
-    std::vector<Animal*> animais;
+    Abrigo abrigo;
 
     saida << "=== MODO HEADLESS ===" << std::endl;
 
@@ -67,12 +27,9 @@ void Headless::executar(std::ifstream& entrada, std::ofstream& saida){
                 }
                 entrada.ignore(1, ' ');
                 std::getline(entrada, nome);
-                if(nome.empty()){
-                    throw std::invalid_argument("Nome vazio para CAD_GATO.");
-                }
-                Animal* novoGato = new Gato(codigo, nome, raca, idade, porte, caracteristica, status);
-                animais.push_back(novoGato);
-                saida << "OK: Gato codigo " << novoGato->getCodigo() << " (" << novoGato->getNome() << ") cadastrado. " << std::endl;
+
+                abrigo.cadastrarGato(codigo, nome, raca, idade, porte, caracteristica, status);
+                saida << "OK: Gato codigo " << codigo << " (" << nome << ") cadastrado. " << std::endl;
             } 
             else if (comando == "CAD_CAO"){
                 std::string nome, raca, caracteristica, status, porte;
@@ -82,13 +39,10 @@ void Headless::executar(std::ifstream& entrada, std::ofstream& saida){
                 }
                 entrada.ignore(1, ' ');
                 std::getline(entrada, nome);
-                if(nome.empty()){
-                    throw std::invalid_argument("Nome vazio para CAD_CAO.");
-                }
-                bool adestrado (adestradoInt);
-                Animal* novoCao = new Cao(codigo, nome, raca, idade, porte, caracteristica, status, adestrado);
-                animais.push_back(novoCao);
-                saida << "OK: Cao codigo " << novoCao->getCodigo() << " (" << novoCao->getNome() << ") cadastrado. " << std::endl;
+                
+                bool adestrado(adestradoInt);
+                abrigo.cadastrarCao(codigo, nome, raca, idade, porte, caracteristica, status, adestrado);
+                saida << "OK: Cao codigo " << codigo << " (" << nome << ") cadastrado. " << std::endl;
             } 
             else if(comando == "ANIMAL_STATUS"){
                 int codigo;
@@ -96,39 +50,34 @@ void Headless::executar(std::ifstream& entrada, std::ofstream& saida){
                 if(!(entrada >> codigo >> novoStatus)){
                     throw std::invalid_argument("Dados invalidos para ANIMAL_STATUS.");
                 }
-                int pos = buscarPosicaoAnimal(animais, codigo);
-                animais[pos]->atualizarStatus(novoStatus);
-                saida << "OK: Status do animal " << codigo << " atualizado para " << animais[pos]->getStatus() << std::endl;
+                abrigo.atualizarStatusAnimal(codigo, novoStatus);
+                saida << "OK: Status do animal " << codigo << " atualizado para " << abrigo.getStatusAnimal(codigo) << std::endl;
             }
             else if(comando == "ANIMAL_DISPONIVEL"){
                 int codigo;
                 if(!(entrada >> codigo)){
                     throw std::invalid_argument("Codigo invalido para ANIMAL_DISPONIVEL.");
                 }
-                int pos = buscarPosicaoAnimal(animais, codigo);
-                if(animais[pos]->estaDisponivelParaAdocao()){
+                if(abrigo.estaDisponivelParaAdocao(codigo)){
                     saida << "OK: Animal " << codigo << " disponivel para adocao." << std::endl;
                 }
-                else
+                else{
                     saida << "Animal " << codigo << " nao esta disponivel para adocao." << std::endl;
+                }
             }
             else if(comando == "ANIMAL_ADESTRADO"){
                 int codigo, adestradoInt;
                 if(!(entrada >> codigo >> adestradoInt)){
                     throw std::invalid_argument("Dados invalidos para ANIMAL_ADESTRADO.");
                 }
-                int pos = buscarPosicaoAnimal(animais, codigo);
-                Cao* cao = dynamic_cast<Cao*>(animais[pos]);
-                if(cao == nullptr){
-                    throw std::invalid_argument("Animal nao e um cao.");
-                }
                 bool adestrado(adestradoInt);
-                cao->setAdestrado(adestrado);
-                if(cao->getAdestrado()){
+                abrigo.atualizarAdestramentoCao(codigo, adestrado);
+                if(adestrado){
                     saida << "OK: Adestramento do cao " << codigo << " atualizado para 'adestrado'." << std::endl;
                 }
-                else
+                else{
                     saida << "OK: Adestramento do cao " << codigo << " atualizado para 'nao adestrado'." << std::endl;
+                }
             }
             //PARTE DE REGISTRO MEDICO:
             else if(comando == "REG_MED"){
@@ -210,17 +159,16 @@ void Headless::executar(std::ifstream& entrada, std::ofstream& saida){
                 }
                 entrada.ignore(1,' ');
                 std::getline(entrada,nome);
-                Visita v(codigo, nome, data, horario, nullptr);
-                visitas.push_back(v);
-                saida << "OK: Visita " << v.getCodigo() <<" agendada( " << v.getStatusTexto() << ")."<< std::endl;
+                
+                std::string statusTexto = abrigo.agendarVisita(codigo, nome, data, horario);
+                saida << "OK: Visita " << codigo <<" agendada( " << statusTexto << ")."<< std::endl;
             }
             else if(comando == "VISITA_CONFIRMAR"){
                 int codigo;
                 if(!(entrada >> codigo)){
                     throw std::invalid_argument("Codigo invalido para VISITA_CONFIRMAR.");
                 }
-                int posicaoEncontrada = buscarPosicaoVisita(visitas, codigo);
-                visitas[posicaoEncontrada].confirmarAgendamento();
+                abrigo.confirmarVisita(codigo);
                 saida << "OK: Visita " << codigo <<" confirmada." << std::endl;
             }
             else if(comando == "VISITA_CANCELAR"){
@@ -228,8 +176,7 @@ void Headless::executar(std::ifstream& entrada, std::ofstream& saida){
                 if(!(entrada >> codigo)){
                     throw std::invalid_argument("Codigo invalido para VISITA_CANCELAR.");
                 }
-                int posicaoEncontrada = buscarPosicaoVisita(visitas, codigo);
-                visitas[posicaoEncontrada].cancelarVisita();
+                abrigo.cancelarVisita(codigo);
                 saida << "OK: Visita " << codigo << " cancelada." << std::endl;
             }
             else if(comando == "VISITA_REALIZAR"){
@@ -237,8 +184,7 @@ void Headless::executar(std::ifstream& entrada, std::ofstream& saida){
                 if(!(entrada >> codigo)){
                     throw std::invalid_argument("Codigo invalido para VISITA_REALIZAR.");
                 }
-                int posicaoEncontrada = buscarPosicaoVisita(visitas, codigo);
-                visitas[posicaoEncontrada].marcarComoRealizada();
+                abrigo.realizarVisita(codigo);
                 saida << "OK: Visita " << codigo << " marcada como realizada." << std::endl;
             }
             else if (comando == "VISITA_REMARCAR"){
@@ -247,9 +193,7 @@ void Headless::executar(std::ifstream& entrada, std::ofstream& saida){
                 if(!(entrada >> codigo >> novaData >> novoHorario)){
                     throw std::invalid_argument("Dados invalidos para VISITA_REMARCAR.");
                 }
-               int posicaoEncontrada = buscarPosicaoVisita(visitas, codigo);
-                visitas[posicaoEncontrada].setDataVisita(novaData);
-                visitas[posicaoEncontrada].setHorarioVisita(novoHorario);
+               abrigo.remarcarVisita(codigo, novaData, novoHorario);
                 saida << "OK: Visita " << codigo << " remarcada para " << novaData << " as " << novoHorario << "." << std::endl;  
             }
             else {
@@ -264,6 +208,5 @@ void Headless::executar(std::ifstream& entrada, std::ofstream& saida){
             }
         }
     }
-    liberarAnimais(animais);
     saida << "=== FIM MODO HEADLESS ===" << std::endl;
 }
