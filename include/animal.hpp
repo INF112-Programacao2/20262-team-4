@@ -3,6 +3,7 @@
 
 #include <string>
 
+// superclasse Animal: define os atributos e metodos comuns a todos os animais do abrigo
 class Animal {
     private:
         int codigo;
@@ -15,16 +16,20 @@ class Animal {
         std::string status;
 
     public:
+        // valores validos de status
         static const std::string DISPONIVEL;
         static const std::string EM_TRATAMENTO;
         static const std::string EM_PROCESSO_ADOCAO;
         static const std::string ADOTADO;
 
+        // construtor e destrutor
         Animal(int codigo, std::string nome, std::string especie, std::string raca,
                int idade, std::string porte, std::string caracteristicaPrincipal,
                std::string status);
+        // destrutor virtual garante a destruicao correta de objetos filhos
         virtual ~Animal();
 
+        // getters
         int getCodigo() const;
         std::string getNome() const;
         std::string getEspecie() const;
@@ -34,6 +39,7 @@ class Animal {
         std::string getCaracteristicaPrincipal() const;
         std::string getStatus() const;
 
+        // setters
         void setCodigo(int codigo);
         void setNome(std::string nome);
         void setEspecie(std::string especie);
@@ -43,9 +49,14 @@ class Animal {
         void setCaracteristicaPrincipal(std::string caracteristica);
         void setStatus(std::string status);
 
+        // funcoes
+        // verifica se o status é valido
         static bool statusValido(const std::string &status);
+        // imprime os dados comuns
         virtual void fornecerDados() const;
+        // altera o status do animal
         void atualizarStatus(std::string novoStatus);
+        // retorna true somente se o status for disponivel
         bool estaDisponivelParaAdocao() const;
 };
 

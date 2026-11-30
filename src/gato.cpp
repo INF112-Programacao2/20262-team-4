@@ -1,6 +1,7 @@
 #include "gato.hpp"
 #include <iostream>
 
+// o construtor repassa os dados para Animal, fixando a especie como "Gato"
 Gato::Gato(int codigo, std::string nome, std::string raca, int idade,
            std::string porte, std::string caracteristicaPrincipal,
            std::string status)
@@ -9,6 +10,6 @@ Gato::Gato(int codigo, std::string nome, std::string raca, int idade,
 Gato::~Gato() {}
 
 void Gato::fornecerDados() const {
-    Animal::fornecerDados(); 
+    Animal::fornecerDados(); // imprime os dados comuns a todo Animal
     std::cout << "-----------------------" << std::endl;
 }

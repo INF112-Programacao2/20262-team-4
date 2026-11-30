@@ -2,11 +2,13 @@
 #include "excecoes.hpp"
 #include <iostream>
 
-const std::string Animal::DISPONIVEL = "Disponivel.";
-const std::string Animal::EM_TRATAMENTO = "Em tratamento.";
-const std::string Animal::EM_PROCESSO_ADOCAO = "Em processo de adocao.";
-const std::string Animal::ADOTADO = "Adotado.";
+// definição das constantes de status
+const std::string Animal::DISPONIVEL = "Disponivel";
+const std::string Animal::EM_TRATAMENTO = "Em tratamento";
+const std::string Animal::EM_PROCESSO_ADOCAO = "Em processo de adocao";
+const std::string Animal::ADOTADO = "Adotado";
 
+// construtor utiliza os setters para que os atributos sejam validados
 Animal::Animal(int codigo, std::string nome, std::string especie, std::string raca,
                int idade, std::string porte, std::string caracteristicaPrincipal,
                std::string status) {
@@ -22,6 +24,7 @@ Animal::Animal(int codigo, std::string nome, std::string especie, std::string ra
 
 Animal::~Animal() {}
 
+// getters
 int Animal::getCodigo() const { 
     return codigo; 
 }
@@ -47,6 +50,7 @@ std::string Animal::getStatus() const {
     return status; 
 }
 
+// setters (validam antes de atribuir)
 void Animal::setCodigo(int codigo) {
     if (codigo < 0) {
         throw DadoInvalidoException("Codigo do animal nao pode ser negativo");
@@ -97,6 +101,7 @@ void Animal::setCaracteristicaPrincipal(std::string caracteristica) {
 }
 
 void Animal::setStatus(std::string status) {
+    // so aceita um dos quatro status definidos como constantes
     if (!statusValido(status)) {
         throw StatusInvalidoException(status);
     }
@@ -108,6 +113,7 @@ bool Animal::statusValido(const std::string &status) {
            status == EM_PROCESSO_ADOCAO || status == ADOTADO;
 }
 
+// imprime os dados comuns
 void Animal::fornecerDados() const {
     std::cout << "--- Dados do Animal ---\n"
               << "Codigo: " << codigo << "\n"
@@ -120,10 +126,12 @@ void Animal::fornecerDados() const {
               << "Status: " << status << "\n";
 }
 
+// atualiza o status
 void Animal::atualizarStatus(std::string novoStatus) {
     setStatus(novoStatus);
 }
 
+// um animal so pode ser adotado se estiver com status DISPONIVEL
 bool Animal::estaDisponivelParaAdocao() const {
     return status == DISPONIVEL;
 }

@@ -3,6 +3,7 @@
 
 #include "animal.hpp"
 
+// subclasse Gato: herda publicamente de Animal
 class Gato : public Animal {
     public:
         Gato(int codigo, std::string nome, std::string raca, int idade,
