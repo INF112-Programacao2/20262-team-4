@@ -1,5 +1,6 @@
 #include "excecoes.hpp"
 
+// implementacao das excecoes, com suas respectivas mensagens de erro 
 AbrigoException::AbrigoException(const std::string &mensagem)
     : mensagem(mensagem) {}
 
@@ -15,6 +16,10 @@ DadoInvalidoException::DadoInvalidoException(const std::string &mensagem)
 StatusInvalidoException::StatusInvalidoException(const std::string &status)
     : AbrigoException("Status invalido: '" + status +
                       "'. Use: Disponivel, Em tratamento, Em processo de adocao ou Adotado") {}
+
+PorteInvalidoException::PorteInvalidoException(const std::string &porte)
+    : AbrigoException("Porte invalido: '" + porte +
+                      "'. Use: Pequeno, Medio ou Grande") {}
 
 AnimalIndisponivelException::AnimalIndisponivelException(const std::string &nome)
     : AbrigoException("O animal '" + nome + "' nao esta disponivel para adocao") {}

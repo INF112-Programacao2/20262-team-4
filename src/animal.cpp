@@ -8,6 +8,11 @@ const std::string Animal::EM_TRATAMENTO = "Em tratamento";
 const std::string Animal::EM_PROCESSO_ADOCAO = "Em processo de adocao";
 const std::string Animal::ADOTADO = "Adotado";
 
+// definicao das constantes de porte
+const std::string Animal::PEQUENO = "Pequeno";
+const std::string Animal::MEDIO = "Medio";
+const std::string Animal::GRANDE = "Grande";
+
 // construtor utiliza os setters para que os atributos sejam validados
 Animal::Animal(int codigo, std::string nome, std::string especie, std::string raca,
                int idade, std::string porte, std::string caracteristicaPrincipal,

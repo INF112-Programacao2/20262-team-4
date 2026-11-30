@@ -22,6 +22,11 @@ class Animal {
         static const std::string EM_PROCESSO_ADOCAO;
         static const std::string ADOTADO;
 
+        // valores validos de porte
+        static const std::string PEQUENO;
+        static const std::string MEDIO;
+        static const std::string GRANDE;
+
         // construtor e destrutor
         Animal(int codigo, std::string nome, std::string especie, std::string raca,
                int idade, std::string porte, std::string caracteristicaPrincipal,
