@@ -24,6 +24,105 @@ O Gerenciador de Abrigo de Animais é um sistema de gerenciamento voltado a abri
 - Estruturar o processo de solicitação e avaliação de adoções;
 - Registrar as doações recebidas e disponibilizar relatórios das contribuições.
 
+## 📐 Diagrama de Classes
+
+```mermaid
+classDiagram
+    direction TB
+
+    class Pessoa {
+        <<abstract>>
+        -string nome
+        -string endereco
+        -string telefone
+        -int codigo
+        +atualizarCadastro()
+        +exibirMenu()
+    }
+    class Usuario {
+        +exibirMenu()
+        +buscarAnimal()
+        +adicionarFavorito()
+        +removerFavorito()
+        +consultarFavoritos()
+        +agendarVisita()
+        +cancelarVisita()
+        +fazerDoacao()
+        +solicitarAdocao()
+        +consultarSolicitacoes()
+        +cancelarSolicitacao()
+    }
+    class Funcionario {
+        +exibirMenu()
+        +cadastrarAnimal()
+        +mudarStatusAnimal()
+        +gerarRelatorioDoacoes()
+        +registrarAtendimentoMedico()
+        +consultarVisitasAgendadas()
+        +avaliarAdocao()
+    }
+    class Animal {
+        -int codigo
+        -string nome
+        -string especie
+        -string raca
+        -int idade
+        -string porte
+        -string caracteristicaPrincipal
+        -string status
+        +fornecerDados()
+        +atualizarStatus()
+        +estaDisponivelParaAdocao()
+    }
+    class Doacao {
+        -int codigo
+        -double valor
+        -string data
+        +VisualizarHistorico()
+        +registrarContribuicao()
+        +emitirRecibo()
+    }
+    class Visita {
+        -int codigo
+        -string dataVisita
+        -string status
+        +confirmarAgendamento()
+        +cancelarVisita()
+        +marcarComoRealizada()
+    }
+    class Adocao {
+        -int codigo
+        -string dataSolicitacao
+        -string dataAvaliacao
+        -string status
+        -string justificativa
+        +registrarSolicitacao()
+        +aprovar()
+        +recusar()
+        +cancelarSolicitacao()
+    }
+    class RegistroMedico {
+        -int codigo
+        -string descricaoTratamento
+        -string data
+        +salvarRegistroClinico()
+        +exibirRegistro()
+    }
+
+    Pessoa <|-- Usuario
+    Pessoa <|-- Funcionario
+
+    Usuario "1" --> "0..5" Animal : favoritos
+    Usuario "1" --> "0..*" Doacao : faz
+    Usuario "1" --> "0..*" Visita : agenda
+    Usuario "1" --> "0..*" Adocao : solicita
+    Funcionario "1" --> "0..*" Adocao : avalia
+    Funcionario "1" --> "0..*" RegistroMedico : registra
+    Visita "0..*" --> "1" Animal : refere se a
+    Adocao "0..*" --> "1" Animal : refere se a
+    RegistroMedico "0..*" --> "1" Animal : paciente
+```
+
 ## 🔄 Como funciona
 
 ### 🐕 Jornada de quem quer adotar
