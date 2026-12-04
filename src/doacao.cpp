@@ -1,4 +1,5 @@
 #include "doacao.hpp"
+#include "excecoes.hpp"
 #include <iostream>
 #include <stdexcept>
 #include <fstream>
@@ -76,11 +77,11 @@ void ValidarValor(double &valor){
         try{
             // Lança uma exceção se o valor for <= 0
             if(valor <= 0)
-                throw std::invalid_argument("Valor nao pode ser igual a 0 ou negativo");
+                throw DadoInvalidoException("Valor nao pode ser igual a 0 ou negativo");
 
             break;
         // Captura a exceção, exibe a mensagem e solicita um novo valor
-        }catch(const std::invalid_argument &e){
+        }catch(const DadoInvalidoException &e){
             std::cout << e.what() << std::endl;
             std::cout << "Digite outro valor: ";
             std::cin >> valor;
@@ -94,11 +95,11 @@ void ValidarData(std::string &data){
         try{
             // Lança uma exceção caso a data esteja vazia
             if(data.empty())
-                throw std::invalid_argument("A data nao pode ser vazia!");
+                throw DadoInvalidoException("A data nao pode ser vazia!");
 
             break;
         // Captura a exceção, exibe a mensagem e solicita uma nova data
-        }catch(const std::invalid_argument &e){
+        }catch(const DadoInvalidoException &e){
             std::cout << e.what() << std::endl;
             std::cout << "Digite outra data: ";
             std::cin >> data;
@@ -112,11 +113,11 @@ void ValidarItem(std::string &item){
         try{
             // Lança uma exceção caso o item esteja vazio
             if(item.empty())
-                throw std::invalid_argument("O item nao pode ser vazio!");
+                throw DadoInvalidoException("O item nao pode ser vazio!");
 
             break;
         // Captura a exceção, exibe a mensagem e solicita um novo item
-        }catch(const std::invalid_argument &e){
+        }catch(const DadoInvalidoException &e){
             std::cout << e.what() << std::endl;
             std::cout << "Digite outro item: ";
             std::getline(std::cin >> std::ws, item);
@@ -130,11 +131,11 @@ void ValidarQuantidade(int &quantidade){
         try{
             // Lança uma exceção se a quantidade for <= 0
             if(quantidade <= 0)
-                throw std::invalid_argument("Quantidade nao pode ser igual a 0 ou negativo");
+                throw DadoInvalidoException("Quantidade nao pode ser igual a 0 ou negativo");
 
             break;
         // Captura a exceção, exibe a mensagem e solicita uma nova quantidade
-        }catch(const std::invalid_argument &e){
+        }catch(const DadoInvalidoException &e){
             std::cout << e.what() << std::endl;
             std::cout << "Digite outra quantidade: ";
             std::cin >> quantidade;
@@ -236,10 +237,8 @@ void Doacao::RegistrarContribuicao() const{
     if(monetaria) {
         historico << "TIPO: MONETARIA" << std::endl;
         historico << "VALOR: " << valor << std::endl;
-    }
-
-    // Registra as informações específicas de uma doação material
-    if(!monetaria) {
+    }else{        
+        // Registra as informações específicas de uma doação material
         historico << "TIPO: MATERIAL" << std::endl;
         historico << "ITEM: " << item << std::endl;
         historico << "QUANTIDADE: " << quantidade << std::endl;
@@ -272,9 +271,7 @@ void Doacao::EmitirRecibo() const {
     if(monetaria) {
         recibo << "TIPO: MONETARIA" << std::endl;
         recibo << "VALOR: R$ " << valor << std::endl;
-    }
-
-    if(!monetaria) {
+    }else{
         recibo << "TIPO: MATERIAL" << std::endl;
         recibo << "ITEM: " << item << std::endl;
         recibo << "QUANTIDADE: " << quantidade << std::endl;
@@ -290,6 +287,10 @@ void Doacao::EmitirRecibo() const {
 
 // Exibe o histórico de doações e o total arrecadado
 void Doacao::VisualizarHistorico() {
+    if(HistoricoVazio()){
+        std::cout << "Nenhuma doacao registrada." << std::endl;
+        return;
+    }
     std::ifstream historico("Historico_Doacoes.txt");
 
     if (!historico.is_open())
