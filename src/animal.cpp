@@ -106,16 +106,11 @@ void Animal::setCaracteristicaPrincipal(std::string caracteristica) {
 }
 
 void Animal::setStatus(std::string status) {
-    // so aceita um dos quatro status definidos como constantes
-    if (!statusValido(status)) {
+    if (status != DISPONIVEL && status != EM_TRATAMENTO &&
+        status != EM_PROCESSO_ADOCAO && status != ADOTADO) {
         throw StatusInvalidoException(status);
     }
     this->status = status;
-}
-
-bool Animal::statusValido(const std::string &status) {
-    return status == DISPONIVEL || status == EM_TRATAMENTO ||
-           status == EM_PROCESSO_ADOCAO || status == ADOTADO;
 }
 
 // imprime os dados comuns

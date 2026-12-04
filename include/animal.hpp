@@ -55,8 +55,6 @@ class Animal {
         void setStatus(std::string status);
 
         // funcoes
-        // verifica se o status é valido
-        static bool statusValido(const std::string &status);
         // imprime os dados comuns
         virtual void fornecerDados() const;
         // altera o status do animal
