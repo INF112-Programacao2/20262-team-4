@@ -1,4 +1,5 @@
 #include "registroMedico.hpp"
+#include "excecoes.hpp"
 #include <iostream>
 #include <stdexcept>
 #include <fstream>
@@ -75,11 +76,11 @@ void ValidarDescricao(std::string &descricaoTratamento){
         try{
             // Lança uma exceção se a descrição do tratamento for vazia
             if(descricaoTratamento.empty())
-                throw std::invalid_argument("A descricao do tratamento nao pode ser vazia");
+                throw DadoInvalidoException("A descricao do tratamento nao pode ser vazia");
 
             break;
         // Captura a exceção, exibe a mensagem e solicita uma nova descrição do tratamento
-        }catch(const std::invalid_argument &e){
+        }catch(const DadoInvalidoException &e){
             std::cout << e.what() << std::endl;
             std::cout << "Digite outra descricao: ";
             std::getline(std::cin >> std::ws, descricaoTratamento);
@@ -93,11 +94,11 @@ void ValidarDataRegistro(std::string &data){
         try{
             // Lança uma exceção caso a data esteja vazia
             if(data.empty())
-                throw std::invalid_argument("A data nao pode ser vazia!");
+                throw DadoInvalidoException("A data nao pode ser vazia!");
 
             break;
         // Captura a exceção, exibe a mensagem e solicita uma nova data
-        }catch(const std::invalid_argument &e){
+        }catch(const DadoInvalidoException &e){
             std::cout << e.what() << std::endl;
             std::cout << "Digite outra data: ";
             std::cin >> data;
