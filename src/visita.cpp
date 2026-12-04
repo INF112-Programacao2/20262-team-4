@@ -1,6 +1,58 @@
 #include "visita.hpp"
 #include <stdexcept>
 
+static bool dataValida(const std::string& d){
+    //checa o formato (dd/mm/aaaa)
+    if(d.size() != 10 || d[2] != '/' || d[5] != '/')
+        return false;
+    
+    //checa se so tem digitos (ignora as "/" do formato)
+    for(int i = 0; i < 10; i++){
+        if(i != 2 && i != 5 && (d[i] < '0' || d[i] > '9')){
+            return false;
+        }
+    }
+
+    //converte para numero
+    int dia = std::stoi(d.substr(0, 2));
+    int mes = std::stoi(d.substr(3, 2));
+    int ano = std::stoi(d.substr(6, 4));
+
+    //limites gerais
+    if(ano < 1 || mes < 1 || mes > 12 || dia < 1)
+        return false;
+
+    //conferir dias do mes (28, 29, 30 ou 31)
+    int maximo;
+    if(mes == 2){
+        bool bissexto = (ano % 4 == 0 && ano % 100 != 0) || ano % 400 == 0;
+        maximo = bissexto ? 29 : 28;
+    } 
+    else if(mes == 4 || mes == 6 || mes == 9 || mes == 11)
+        maximo = 30; 
+    else
+        maximo = 31;
+    return dia <= maximo;
+}
+
+static bool horarioValido(const std::string& h){
+    //checa formato (hh:mm)
+    if(h.size() != 5 || h[2] != ':') 
+        return false;
+        //checa se sao so digitos (ignora o ':')
+     for(int i = 0; i < 5; i++){
+        if( i != 2 && (h[i] < '0' || h[i] > '9') )
+            return false;
+    }
+    //converte para numero
+    int hora = std::stoi(h.substr(0, 2));
+    int minuto = std::stoi(h.substr(3, 2));
+
+    //00:00 ate 23:59
+    return hora <= 23 && minuto <= 59;
+}
+
+
 Visita::Visita(int Codigo, const std::string& nomeVisitante, const std::string& DataVisita, const std::string& HorarioVisita, Animal* animal): 
 _codigo(Codigo), 
 _nomeVisitante(nomeVisitante), 
@@ -15,13 +67,11 @@ _animal(animal)
     if(_nomeVisitante.size() == 0){
         throw std::invalid_argument("Nome do visitante e obrigatorio.");
     }
-    //formato padrao de data (dd/mm/aaaa)
-    if(_dataVisita.size() != 10 || _dataVisita[2] != '/' || _dataVisita[5] != '/'){
-    throw std::invalid_argument("Data invalida.");
+    if(!dataValida(_dataVisita)){
+        throw std::invalid_argument("Data invalida.");
     }
-    //forma padrao do horario (XX:XX)
-    if(_horarioVisita.size() != 5 || _horarioVisita[2] != ':'){
-    throw std::invalid_argument("Horario invalido.");
+    if(!horarioValido(_horarioVisita)){
+        throw std::invalid_argument("Horario invalido.");
     }
 }
 
@@ -39,13 +89,11 @@ _animal(animal)
     if(_nomeVisitante.size() == 0){
         throw std::invalid_argument("Nome do visitante e obrigatorio.");
     }
-    //formato padrao de data (dd/mm/aaaa)
-    if(_dataVisita.size() != 10 || _dataVisita[2] != '/' || _dataVisita[5] != '/'){
-    throw std::invalid_argument("Data invalida.");
+    if(!dataValida(_dataVisita)){
+        throw std::invalid_argument("Data invalida.");
     }
-    //forma padrao do horario (XX:XX)
-    if(_horarioVisita.size() != 5 || _horarioVisita[2] != ':'){
-    throw std::invalid_argument("Horario invalido.");
+    if(!horarioValido(_horarioVisita)){
+        throw std::invalid_argument("Horario invalido.");
     }
 }
 
@@ -56,12 +104,18 @@ void Visita::confirmarAgendamento(){
     if(_status == StatusVisita::CANCELADA){
         throw std::invalid_argument("Nao e possivel confirmar uma visita cancelada.");
     }
+    if(_status == StatusVisita::CONFIRMADA){
+        throw std::invalid_argument("A visita ja esta confirmada.");
+    }
     _status = StatusVisita::CONFIRMADA;
 }
 
 void Visita::cancelarVisita(){
     if(_status == StatusVisita::REALIZADA){
         throw std::invalid_argument("Nao e possivel cancelar uma visita ja realizada.");
+    }
+    if(_status == StatusVisita::CANCELADA){
+        throw std::invalid_argument("A visita ja esta cancelada.");
     }
     _status = StatusVisita::CANCELADA;
 }
@@ -70,7 +124,27 @@ void Visita::marcarComoRealizada(){
     if(_status == StatusVisita::CANCELADA){
         throw std::invalid_argument("Nao e possivel marcar como realizada uma visita cancelada.");
     }
+    if(_status == StatusVisita::REALIZADA){
+        throw std::invalid_argument("A visita ja esta marcada como realizada.");
+    }
     _status = StatusVisita::REALIZADA;
+}
+
+void Visita::remarcar(const std::string& novaData, const std::string& novoHorario){
+    if(_status == StatusVisita::REALIZADA){
+        throw std::invalid_argument("Nao e possivel remarcar uma visita ja realizada.");
+    }
+    if(_status == StatusVisita::CANCELADA){
+        throw std::invalid_argument("Nao e possivel remarcar uma visita cancelada.");
+    }
+    if(!dataValida(novaData)){
+        throw std::invalid_argument("Data invalida.");
+    }
+    if(!horarioValido(novoHorario)){
+        throw std::invalid_argument("Horario invalido.");
+    }
+    _dataVisita = novaData;
+    _horarioVisita = novoHorario;
 }
 
 int Visita::getCodigo() const{
@@ -92,14 +166,12 @@ void Visita::setDataVisita(const std::string& novaData){
     if(_status == StatusVisita::CANCELADA){
         throw std::invalid_argument("Nao e possivel alterar a data de uma visita cancelada.");
     }
-    //formato padrao de data (dd/mm/aaaa)
-    if(novaData.size()!= 10 || novaData[2]!= '/' || novaData[5] != '/'){
+    if(!dataValida(novaData)){
         throw std::invalid_argument("Data invalida.");
     }
 
     _dataVisita = novaData;
 }
-
 
 std::string Visita::getHorarioVisita() const{
     return _horarioVisita;
@@ -112,8 +184,7 @@ void Visita::setHorarioVisita(const std::string& novoHorario){
     if(_status == StatusVisita::CANCELADA){
         throw std::invalid_argument("Nao e possivel alterar o horario de uma visita cancelada.");
     }
-    //forma padrao do horario (XX:XX)
-    if(novoHorario.size() != 5 || novoHorario[2] != ':'){
+    if(!horarioValido(novoHorario)){
         throw std::invalid_argument("Horario invalido.");
     }
     _horarioVisita = novoHorario;

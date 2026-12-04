@@ -29,7 +29,7 @@ public:
     std::string getStatusAnimal(int codigo) const;
 
     // Gestão de Visitas
-    std::string agendarVisita(int codigo, const std::string& nome,const std::string& data, const std::string& horario);
+    std::string agendarVisita(int codigo, const std::string& nome,const std::string& data, const std::string& horario, int codigoAnimal);
     void confirmarVisita(int codigo);
     void cancelarVisita(int codigo);
     void realizarVisita(int codigo);

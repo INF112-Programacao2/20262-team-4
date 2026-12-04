@@ -1,4 +1,5 @@
 #include "abrigo.hpp"
+#include "excecoes.hpp"
 #include <stdexcept>
 
 int Abrigo::buscarPosicaoAnimal(int codigo) const{
@@ -54,7 +55,17 @@ std::string Abrigo::getStatusAnimal(int codigo) const{
     return animais[pos]->getStatus();
 }
 
-std::string Abrigo::agendarVisita(int codigo, const std::string& nome, const std::string& data, const std::string& horario){
+std::string Abrigo::agendarVisita(int codigo, const std::string& nome, const std::string& data, const std::string& horario, int codigoAnimal){
+    for(const Visita& existente: visitas){
+        if(existente.getCodigo() == codigo){
+            throw std::invalid_argument("Ja existe uma visita com esse codigo.");
+        }
+    }
+    int pos = buscarPosicaoAnimal(codigoAnimal);
+    Animal* animal = animais[pos].get();
+    if(!animal->estaDisponivelParaAdocao())
+        throw AnimalIndisponivelException(animal->getNome());
+
     Visita v(codigo, nome, data, horario, nullptr);
     std::string statusTexto = v.getStatusTexto();
     visitas.push_back(v);
@@ -78,6 +89,5 @@ void Abrigo::realizarVisita(int codigo){
 
 void Abrigo::remarcarVisita(int codigo, const std::string& novaData, const std::string& novoHorario){
     int pos = buscarPosicaoVisita(codigo);
-    visitas[pos].setDataVisita(novaData);
-    visitas[pos].setHorarioVisita(novoHorario);
+    visitas[pos].remarcar(novaData, novoHorario);
 }

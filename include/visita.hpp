@@ -27,6 +27,7 @@ public:
     void confirmarAgendamento();
     void cancelarVisita();
     void marcarComoRealizada();
+    void remarcar(const std::string& novaData, const std::string& novoHorario);
 
     //getters e setters
     int getCodigo() const;
