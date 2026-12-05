@@ -20,7 +20,7 @@ class RegistroMedico{
         std::string getData() const;
 
         void salvarRegistroClinico() const;
-        static void exibirRegistro(int codigoAnimal);
+        void exibirRegistro(int codigoAnimal);
 };
 
 #endif

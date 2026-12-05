@@ -24,9 +24,6 @@ class Doacao{
         std::string getData() const;
         std::string getItem() const;
         int getQuantidade() const;
-
-        // Exibe todas as doações registradas e o total arrecadado em dinheiro
-        static void VisualizarHistorico();
         
         // Registra a doação no arquivo de histórico 
         void RegistrarContribuicao() const;
