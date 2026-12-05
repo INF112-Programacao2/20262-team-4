@@ -29,6 +29,8 @@ class Doacao{
         void RegistrarContribuicao() const;
         // Emite o recibo
         void EmitirRecibo() const;
+        // Exibe o histórico de doações
+        static void VisualizarHistorico();
 };
 
 #endif
