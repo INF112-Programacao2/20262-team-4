@@ -1,6 +1,7 @@
 #include <iostream>
 #include "adocao.hpp"
 #include "animal.hpp"
+#include "funcionario.hpp"
 #include "excecoes.hpp"
 #include <stdexcept>
 

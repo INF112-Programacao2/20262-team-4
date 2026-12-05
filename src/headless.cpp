@@ -152,15 +152,16 @@ void Headless::executar(std::ifstream& entrada, std::ofstream& saida){
             }
             //PARTE DE VISITA:
             else if(comando == "VISITA_AGENDAR"){
-                int codigo;
+                int codigo, codigoAnimal;
                 std::string data, horario, nome;
-                if(!(entrada >> codigo >> data >> horario)){
+    
+                if(!(entrada >> codigo >> data >> horario >> codigoAnimal)){
                     throw std::invalid_argument("Dados invalidos para VISITA_AGENDAR.");
                 }
                 entrada.ignore(1,' ');
                 std::getline(entrada,nome);
                 
-                std::string statusTexto = abrigo.agendarVisita(codigo, nome, data, horario);
+                std::string statusTexto = abrigo.agendarVisita(codigo, nome, data, horario, codigoAnimal);
                 saida << "OK: Visita " << codigo <<" agendada( " << statusTexto << ")."<< std::endl;
             }
             else if(comando == "VISITA_CONFIRMAR"){

@@ -21,10 +21,11 @@ private:
     Animal* _animal; // animal a ser adotado
 
 public:
-    Adocao(int codigo); //possui apenas (codigo) pois os demais dados so sao conhecidos posteriormente
+    Adocao(int codigo); // possui apenas (codigo) pois os demais dados so sao conhecidos posteriormente
                         // e sao preenchidos por outras funcoces
     void registrarSolicitacao(Usuario* usuario, Animal* animal, std::string data);      
-    void aprovar(Funcionario* funcionario, std::string data, std::string justificativa);    
+    // aprovar e cancelar solicitação
+    void aprovar(Funcionario* funcionario, std::string data, std::string justificativa); 
     void recusar(Funcionario* funcionario, std::string data, std::string justificativa);    
     void cancelarSolicitacao();
 

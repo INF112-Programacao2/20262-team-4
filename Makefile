@@ -3,7 +3,7 @@ INCLUDES = -Iinclude
 
 compilar:
 	mkdir -p build
-	g++ -std=c++11 $(INCLUDES) $(FONTES) -o build/abrigo
+	g++ -std=c++14 $(INCLUDES) $(FONTES) -o build/abrigo
 
 run: compilar
 	./build/abrigo $(ARGS)
