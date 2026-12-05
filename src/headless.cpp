@@ -11,6 +11,8 @@
 #include "doacao.hpp"
 #include "relatorioAnimais.hpp"
 #include "relatorioVisitas.hpp"
+#include "adocao.hpp"
+#include "excecoes.hpp"
 
 void Headless::executar(std::ifstream& entrada, std::ofstream& saida){
     std::string comando;
@@ -228,6 +230,69 @@ void Headless::executar(std::ifstream& entrada, std::ofstream& saida){
             else if(comando == "RELATORIO_VISITAS"){
                 RelatorioVisitas(abrigo).gerar(saida);
             }
+            // PARTE DE ADOCAO
+            else if(comando=="SOLICITAR_ADOCAO"){
+                int codAdocao, codUsuario, codAnimal;
+                std::string data;
+                if(!(entrada >> codAdocao >> codUsuario >> codAnimal >> data)){
+                    throw std::invalid_argument("Dados invalidos para SOLICITAR_ADOCAO.");
+                }
+                Usuario* usuario = nullptr;
+                for(const std::unique_ptr<Usuario>& u : usuarios){
+                    if(u->getCodigo() == codUsuario) usuario = u.get();
+                }
+                if(usuario == nullptr) throw RegistroNaoEncontradoException("Usuario", codUsuario);
+
+                abrigo.solicitarAdocao(codAdocao, usuario, codAnimal, data);
+                saida << "OK: Adocao " << codAdocao << " registrada (pendente)." <<std::endl;
+            }
+
+            else if(comando == "APROVAR_ADOCAO" || comando == "REPROVAR_ADOCAO"){
+                int codAdocao, codFuncionario;
+                std::string data, justificativa;
+                if(!(entrada>> codAdocao >> codFuncionario >> data)){
+                    throw std::invalid_argument("Dados invalidos para " + comando + ".");
+                }
+                entrada.ignore(1, ' ');
+                std::getline(entrada, justificativa);
+
+                Adocao& adocao = abrigo.getAdocao(codAdocao);
+
+                Funcionario* funcionario=nullptr;
+                for(const std::unique_ptr<Funcionario>& f : funcionarios){
+                    if(f->getCodigo()==codFuncionario) funcionario = f.get();
+                }
+                if(funcionario==nullptr) throw RegistroNaoEncontradoException("Funcionario", codFuncionario);
+                
+                if(comando == "APROVAR_ADOCAO"){
+                    adocao.aprovar(funcionario, data, justificativa);
+                    saida << "OK: Adocao " << codAdocao << " aprovada." << std::endl;
+                } else {
+                    adocao.recusar(funcionario, data, justificativa);
+                    saida << "OK: Adocao " << codAdocao << " recusada." << std::endl;
+                }
+            } 
+
+            else if(comando == "CANCELAR_ADOCAO"){
+                int codAdocao;
+                if(!(entrada >> codAdocao)){
+                    throw std::invalid_argument("Codigo invalido para ADOCAO_CANCELAR.");
+                }
+                abrigo.getAdocao(codAdocao).cancelarSolicitacao();
+                saida << "OK: Adocao " << codAdocao << " cancelada." <<std::endl;
+            }
+
+            else if(comando == "CONSULTAR_ADOCAO"){
+                int codAdocao;
+                if(!(entrada >> codAdocao)){
+                    throw std::invalid_argument("Codigo invalido para CONSULTAR_ADOCAO.");
+                }
+                Adocao& adocao = abrigo.getAdocao(codAdocao);
+                saida << "OK: Adocao " << codAdocao << " - status " << adocao.getStatus()
+                    << ", animal " << adocao.getAnimal()->getNome()
+                    << ", solicitada em " << adocao.getDataSolicitacao() << std::endl;
+            }
+
             else {
                 std::string resto;
                 std::getline(entrada, resto);

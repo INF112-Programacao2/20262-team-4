@@ -51,6 +51,7 @@ public:
 
     //Gestao de adocoes
     void registrarAdocao(const Adocao& adocao);
+    void solicitarAdocao(int codigo, Usuario* usuario, int codigoAnimal, const std::string& data);
     Adocao& getAdocao(int codigo);
     int proximoCodigoAdocao() const;
 

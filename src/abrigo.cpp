@@ -136,6 +136,18 @@ void Abrigo::registrarAdocao(const Adocao& adocao) {
     adocoes.push_back(adocao);
 }
 
+void Abrigo::solicitarAdocao(int codigo, Usuario* usuario, int codigoAnimal, const std::string& data) {
+    for (const Adocao& a : adocoes)
+        if (a.getCodigo() == codigo)
+            throw DadoInvalidoException("Ja existe uma adocao com o codigo " + std::to_string(codigo) + ".");
+    Animal* animal = getAnimal(codigoAnimal);
+    Adocao nova(codigo);
+    nova.registrarSolicitacao(usuario, animal, data);
+
+    adocoes.push_back(nova);
+
+}
+
 //avaliar/cancelar altera a adocao guardada
 Adocao& Abrigo::getAdocao(int codigo) { 
     return adocoes[buscarPosicaoAdocao(codigo)]; 

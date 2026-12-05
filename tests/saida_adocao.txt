@@ -1,0 +1,47 @@
+=== MODO HEADLESS ===
+OK: Cao codigo 1 (Rex) cadastrado. 
+OK: Cao codigo 2 (Thor) cadastrado. 
+OK: Usuario 1 (Ana Silva) cadastrado.
+OK: Funcionario 1 (Carlos Souza) cadastrado.
+OK: Adocao 1 registrada (pendente).
+OK: Adocao 1 - status Pendente, animal Rex, solicitada em 05/12/2026
+Animal 1 nao esta disponivel para adocao.
+OK: Adocao 1 aprovada.
+ERRO: Nao e possivel aprovar uma adocao com status 'Aprovada'
+OK: Adocao 2 registrada (pendente).
+OK: Adocao 2 recusada.
+OK: Animal 2 disponivel para adocao.
+OK: Adocao 3 registrada (pendente).
+OK: Adocao 3 cancelada.
+ERRO: O animal 'Rex' nao esta disponivel para adocao
+ERRO: Usuario com codigo 9 nao encontrado
+ERRO: Ja existe uma adocao com o codigo 1.
+ERRO: Animal com codigo 99 nao encontrado
+ERRO: Nao e possivel cancelar uma adocao com status 'Aprovada'
+ERRO: Adocao com codigo 50 nao encontrado
+ERRO: Nao e possivel aprovar uma adocao com status 'Cancelada'
+OK: Adocao 7 registrada (pendente).
+ERRO: Funcionario com codigo 9 nao encontrado
+OK: Adocao 7 cancelada.
+ERRO: Dados invalidos para SOLICITAR_ADOCAO.
+OK: Animal 2 disponivel para adocao.
+========== ANIMAIS CADASTRADOS ==========
+
+CODIGO: 1
+NOME: Rex
+ESPECIE: Cao
+RACA: SRD
+IDADE: 3
+PORTE: Medio
+STATUS: Adotado
+
+CODIGO: 2
+NOME: Thor
+ESPECIE: Cao
+RACA: SRD
+IDADE: 2
+PORTE: Pequeno
+STATUS: Disponivel
+
+Total de animais: 2
+=== FIM MODO HEADLESS ===
