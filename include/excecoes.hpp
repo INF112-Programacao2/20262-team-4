@@ -15,7 +15,7 @@ class AbrigoException : public std::exception {
         virtual const char* what() const noexcept override;
 };
 
-// dado de entrada invalido (nome vazio, idade negativa)
+// dado de entrada invalido (nome vazio, idade negativa, codigo duplicado)
 class DadoInvalidoException : public AbrigoException {
     public:
         explicit DadoInvalidoException(const std::string &mensagem);
@@ -27,7 +27,7 @@ class StatusInvalidoException : public AbrigoException {
         explicit StatusInvalidoException(const std::string &status);
 };
 
-// porte que nao é pequeno, medio ou grande
+// porte que nao e pequeno, medio ou grande
 class PorteInvalidoException : public AbrigoException {
     public:
         explicit PorteInvalidoException(const std::string &porte);
@@ -39,7 +39,7 @@ class AnimalIndisponivelException : public AbrigoException {
         explicit AnimalIndisponivelException(const std::string &nome);
 };
 
-// busca por um codigo que nao existe
+// busca por um codigo que nao existe (animal, visita...)
 class RegistroNaoEncontradoException : public AbrigoException {
     public:
         explicit RegistroNaoEncontradoException(const std::string &tipo, int codigo);
@@ -52,9 +52,9 @@ class LimiteFavoritosException : public AbrigoException {
 };
 
 // operacao (registrar, aprovar, recusar, cancelar) nao permitida 
-class AdocaoOperacaoInvalidaException : public AbrigoException{
-public:
-    explicit AdocaoOperacaoInvalidaException(const std::string &operacao, const std::string &Status);
+class AdocaoOperacaoInvalidaException : public AbrigoException {
+    public:
+        explicit AdocaoOperacaoInvalidaException(const std::string &operacao, const std::string &status);
 };
 
 #endif

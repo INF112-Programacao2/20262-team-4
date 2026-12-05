@@ -1,5 +1,6 @@
 #include "animal.hpp"
 #include "excecoes.hpp"
+#include <cctype>
 #include <iostream>
 
 // definição das constantes de status
@@ -12,6 +13,14 @@ const std::string Animal::ADOTADO = "Adotado";
 const std::string Animal::PEQUENO = "Pequeno";
 const std::string Animal::MEDIO = "Medio";
 const std::string Animal::GRANDE = "Grande";
+
+// converte para minusculas, para comparar texto sem diferenciar maiusculas
+static std::string minusculas(std::string s) {
+    for (char &c : s) {
+        c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+    }
+    return s;
+}
 
 // construtor utiliza os setters para que os atributos sejam validados
 Animal::Animal(int codigo, std::string nome, std::string especie, std::string raca,
@@ -91,11 +100,18 @@ void Animal::setIdade(int idade) {
     this->idade = idade;
 }
 
+// aceita qualquer combinacao de maiusculas/minusculas e guarda o valor padronizado
 void Animal::setPorte(std::string porte) {
-    if (porte.empty()) {
-        throw DadoInvalidoException("Porte nao pode ser vazio");
+    std::string p = minusculas(porte);
+    if (p == minusculas(PEQUENO)) {
+        this->porte = PEQUENO;
+    } else if (p == minusculas(MEDIO)) {
+        this->porte = MEDIO;
+    } else if (p == minusculas(GRANDE)) {
+        this->porte = GRANDE;
+    } else {
+        throw PorteInvalidoException(porte);
     }
-    this->porte = porte;
 }
 
 void Animal::setCaracteristicaPrincipal(std::string caracteristica) {
@@ -105,12 +121,20 @@ void Animal::setCaracteristicaPrincipal(std::string caracteristica) {
     this->caracteristicaPrincipal = caracteristica;
 }
 
+// aceita qualquer combinacao de maiusculas/minusculas e guarda o valor padronizado
 void Animal::setStatus(std::string status) {
-    if (status != DISPONIVEL && status != EM_TRATAMENTO &&
-        status != EM_PROCESSO_ADOCAO && status != ADOTADO) {
+    std::string s = minusculas(status);
+    if (s == minusculas(DISPONIVEL)) {
+        this->status = DISPONIVEL;
+    } else if (s == minusculas(EM_TRATAMENTO)) {
+        this->status = EM_TRATAMENTO;
+    } else if (s == minusculas(EM_PROCESSO_ADOCAO)) {
+        this->status = EM_PROCESSO_ADOCAO;
+    } else if (s == minusculas(ADOTADO)) {
+        this->status = ADOTADO;
+    } else {
         throw StatusInvalidoException(status);
     }
-    this->status = status;
 }
 
 // imprime os dados comuns

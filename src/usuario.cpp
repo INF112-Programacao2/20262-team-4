@@ -11,7 +11,7 @@ void Usuario::exibirMenu() { //interface
     std::cout << "1. Buscar Animal\n2. Adicionar Favorito\n3. Remover Favorito\n";
     std::cout << "4. Consultar Favoritos\n5. Agendar Visita\n6. Cancelar Visita\n";
     std::cout << "7. Fazer Doacao\n8. Solicitar Adocao\n9. Consultar Solicitacoes\n";
-    std::cout << "10. Cancelar Solicitacao\n0. Sair\n";
+    std::cout << "10. Cancelar Solicitacao\n11. Listar Animais\n0. Sair\n";
 }
 
 void Usuario::buscarAnimal(const Abrigo& abrigo, std::string termo) const {
