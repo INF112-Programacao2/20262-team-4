@@ -2,6 +2,9 @@
 #include <string>
 #include <vector>
 #include <iomanip>
+#include <memory>
+#include "usuario.hpp"
+#include "funcionario.hpp"
 #include "headless.hpp"
 #include "abrigo.hpp"
 #include "registroMedico.hpp"
@@ -10,6 +13,8 @@
 void Headless::executar(std::ifstream& entrada, std::ofstream& saida){
     std::string comando;
     Abrigo abrigo;
+    std::vector<std::unique_ptr<Usuario>> usuarios;
+    std::vector<std::unique_ptr<Funcionario>> funcionarios;
 
     saida << "=== MODO HEADLESS ===" << std::endl;
 
@@ -47,7 +52,7 @@ void Headless::executar(std::ifstream& entrada, std::ofstream& saida){
             else if(comando == "ANIMAL_STATUS"){
                 int codigo;
                 std::string novoStatus;
-                if(!(entrada >> codigo >> novoStatus)){
+                if(!(entrada >> codigo >> std::quoted(novoStatus))){
                     throw std::invalid_argument("Dados invalidos para ANIMAL_STATUS.");
                 }
                 abrigo.atualizarStatusAnimal(codigo, novoStatus);
@@ -77,6 +82,24 @@ void Headless::executar(std::ifstream& entrada, std::ofstream& saida){
                 }
                 else{
                     saida << "OK: Adestramento do cao " << codigo << " atualizado para 'nao adestrado'." << std::endl;
+                }
+            }
+            //PARTE DE FUNCIONARIOS/USUARIOS:
+            else if(comando == "CAD_USUARIO" || comando == "CAD_FUNC"){
+                int codigo;
+                std::string telefone, endereco, nome;
+                if(!(entrada >> codigo >> telefone >> endereco)){
+                    throw std::invalid_argument("Dados invalidos para " + comando + ".");
+                }
+                entrada.ignore(1, ' ');
+                std::getline(entrada, nome);
+                if(comando == "CAD_USUARIO"){
+                    usuarios.push_back(std::unique_ptr<Usuario>(new Usuario(codigo, nome, endereco, telefone)));
+                    saida << "OK: Usuario " << codigo << " (" << nome << ") cadastrado." << std::endl;
+                } 
+                else {
+                    funcionarios.push_back(std::unique_ptr<Funcionario>(new Funcionario(codigo, nome, endereco, telefone)));
+                    saida << "OK: Funcionario " << codigo << " (" << nome << ") cadastrado." << std::endl;
                 }
             }
             //PARTE DE REGISTRO MEDICO:
@@ -198,6 +221,8 @@ void Headless::executar(std::ifstream& entrada, std::ofstream& saida){
                 saida << "OK: Visita " << codigo << " remarcada para " << novaData << " as " << novoHorario << "." << std::endl;  
             }
             else {
+                std::string resto;
+                std::getline(entrada, resto);
                 throw std::invalid_argument("Comando desconhecido: " + comando);
             }
         } catch(const std::exception& e){
