@@ -1,0 +1,302 @@
+#include "menu.hpp"
+#include "excecoes.hpp"
+#include "registroMedico.hpp"
+#include <cstdlib>
+#include <exception>
+#include <iostream>
+#include <limits>
+#include <string>
+
+static int lerInt(const std::string& pergunta) {
+    int v;
+    std::cout << pergunta;
+    while (!(std::cin >> v)) {
+        if (std::cin.eof()) std::exit(0);
+        std::cin.clear();
+        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+        std::cout << "Numero invalido, tente de novo: ";
+    }
+    std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+    return v;
+}
+
+static double lerDouble(const std::string& pergunta) {
+    double v;
+    std::cout << pergunta;
+    while (!(std::cin >> v)) {
+        if (std::cin.eof()) std::exit(0);
+        std::cin.clear();
+        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+        std::cout << "Valor invalido, tente de novo: ";
+    }
+    std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+    return v;
+}
+
+static std::string lerTexto(const std::string& pergunta) {
+    std::string s;
+    std::cout << pergunta;
+    std::getline(std::cin, s);
+    return s;
+}
+
+static Usuario* entrarComoUsuario(std::vector<std::unique_ptr<Usuario>>& lista) {
+    int codigo = lerInt("Seu codigo de usuario: ");
+    for (auto& u : lista) {
+        if (u->getCodigo() == codigo) {
+            std::cout << "Bem-vindo(a) de volta, " << u->getNome() << "!" << std::endl;
+            return u.get();
+        }
+    }
+    std::cout << "Codigo novo, vamos fazer o cadastro." << std::endl;
+    std::string nome = lerTexto("Nome: ");
+    std::string endereco = lerTexto("Endereco: ");
+    std::string telefone = lerTexto("Telefone: ");
+    lista.push_back(std::make_unique<Usuario>(codigo, nome, endereco, telefone));
+    std::cout << "Cadastro realizado!" << std::endl;
+    return lista.back().get();
+}
+
+static Funcionario* entrarComoFuncionario(std::vector<std::unique_ptr<Funcionario>>& lista) {
+    int codigo = lerInt("Seu codigo de funcionario: ");
+    for (auto& f : lista) {
+        if (f->getCodigo() == codigo) {
+            std::cout << "Bem-vindo(a) de volta, " << f->getNome() << "!" << std::endl;
+            return f.get();
+        }
+    }
+    std::cout << "Codigo novo, vamos fazer o cadastro." << std::endl;
+    std::string nome = lerTexto("Nome: ");
+    std::string endereco = lerTexto("Endereco: ");
+    std::string telefone = lerTexto("Telefone: ");
+    lista.push_back(std::make_unique<Funcionario>(codigo, nome, endereco, telefone));
+    std::cout << "Cadastro realizado!" << std::endl;
+    return lista.back().get();
+}
+
+void Menu::executar() {
+    while (true) {
+        std::cout << "\n===== ABRIGO DE ANIMAIS =====\n";
+        std::cout << "1 - Entrar como Usuario\n";
+        std::cout << "2 - Entrar como Funcionario\n";
+        std::cout << "0 - Sair\n";
+        int op = lerInt("Opcao: ");
+
+        try {
+            if (op == 0) {
+                std::cout << "Ate logo!" << std::endl;
+                return;
+            } else if (op == 1) {
+                rodarSessao(*entrarComoUsuario(usuarios));
+            } else if (op == 2) {
+                rodarSessao(*entrarComoFuncionario(funcionarios));
+            } else {
+                std::cout << "Opcao invalida." << std::endl;
+            }
+        } catch (const std::exception& e) {
+            std::cout << "Erro: " << e.what() << std::endl;
+        }
+    }
+}
+
+void Menu::rodarSessao(Pessoa& pessoa) {
+    while (true) {
+        pessoa.exibirMenu();
+        int op = lerInt("Opcao: ");
+        if (op == 0) return;
+
+        try {
+            if (Usuario* u = dynamic_cast<Usuario*>(&pessoa)) {
+                opcoesUsuario(*u, op);
+            } else if (Funcionario* f = dynamic_cast<Funcionario*>(&pessoa)) {
+                opcoesFuncionario(*f, op);
+            }
+        } catch (const std::exception& e) {
+            std::cout << "Erro: " << e.what() << std::endl;
+        }
+    }
+}
+
+void Menu::listarAnimais() const {
+    const auto& animais = abrigo.getAnimais();
+    if (animais.empty()) {
+        std::cout << "Nenhum animal cadastrado." << std::endl;
+        return;
+    }
+    for (const auto& a : animais) {
+        a->fornecerDados();
+    }
+}
+
+Adocao& Menu::buscarAdocao(int codigo) {
+    for (Adocao& a : adocoes) {
+        if (a.getCodigo() == codigo) return a;
+    }
+    throw RegistroNaoEncontradoException("Adocao", codigo);
+}
+
+void Menu::opcoesUsuario(Usuario& u, int opcao) {
+    switch (opcao) {
+        case 1:
+            u.buscarAnimal(abrigo, lerTexto("Buscar: "));
+            break;
+        case 2:
+            u.adicionarFavorito(abrigo, lerInt("Codigo do animal: "));
+            break;
+        case 3:
+            u.removerFavorito(lerInt("Codigo do animal: "));
+            break;
+        case 4:
+            u.consultarFavoritos(abrigo);
+            break;
+        case 5: {
+            int codAnimal = lerInt("Codigo do animal: ");
+            std::string data = lerTexto("Data (dd/mm/aaaa): ");
+            std::string horario = lerTexto("Horario (hh:mm): ");
+            std::string status = u.agendarVisita(abrigo, proximaVisita, data, horario, codAnimal);
+            std::cout << "Visita " << proximaVisita << " agendada (" << status << ")." << std::endl;
+            proximaVisita++;
+            break;
+        }
+        case 6:
+            u.cancelarVisita(abrigo, lerInt("Codigo da visita: "));
+            std::cout << "Visita cancelada." << std::endl;
+            break;
+        case 7: {
+            int tipo = lerInt("Doacao em (1 = dinheiro, 2 = item): ");
+            if (tipo == 1) {
+                double valor = lerDouble("Valor (R$): ");
+                std::string data = lerTexto("Data (dd/mm/aaaa): ");
+                int cod = u.fazerDoacao(valor, data);
+                std::cout << "Obrigado! Codigo da doacao: " << cod << std::endl;
+            } else if (tipo == 2) {
+                std::string item = lerTexto("Item: ");
+                int quantidade = lerInt("Quantidade: ");
+                std::string data = lerTexto("Data (dd/mm/aaaa): ");
+                int cod = u.fazerDoacaoMaterial(item, quantidade, data);
+                std::cout << "Obrigado! Codigo da doacao: " << cod << std::endl;
+            } else {
+                std::cout << "Tipo invalido." << std::endl;
+            }
+            break;
+        }
+        case 8: {
+            int codAnimal = lerInt("Codigo do animal: ");
+            std::string data = lerTexto("Data (dd/mm/aaaa): ");
+            adocoes.emplace_back(proximaAdocao);
+            try {
+                u.solicitarAdocao(adocoes.back(), abrigo, codAnimal, data);
+            } catch (...) {
+                adocoes.pop_back();
+                throw;
+            }
+            proximaAdocao++;
+            break;
+        }
+        case 9:
+            u.consultarSolicitacoes(adocoes);
+            break;
+        case 10:
+            u.cancelarSolicitacao(buscarAdocao(lerInt("Codigo da solicitacao: ")));
+            break;
+        case 11:
+            listarAnimais();
+            break;
+        default:
+            std::cout << "Opcao invalida." << std::endl;
+    }
+}
+
+void Menu::opcoesFuncionario(Funcionario& f, int opcao) {
+    switch (opcao) {
+        case 1: {
+            int tipo = lerInt("Tipo (1 = gato, 2 = cao): ");
+            if (tipo != 1 && tipo != 2) {
+                std::cout << "Tipo invalido." << std::endl;
+                break;
+            }
+            int cod = lerInt("Codigo: ");
+            std::string nome = lerTexto("Nome: ");
+            std::string raca = lerTexto("Raca: ");
+            int idade = lerInt("Idade: ");
+            std::string porte = lerTexto("Porte (Pequeno, Medio ou Grande): ");
+            std::string caracteristica = lerTexto("Caracteristica: ");
+            std::string status = lerTexto("Status (Disponivel, Em tratamento, Em processo de adocao ou Adotado): ");
+            if (tipo == 1) {
+                f.cadastrarGato(abrigo, cod, nome, raca, idade, porte, caracteristica, status);
+                std::cout << "Gato cadastrado." << std::endl;
+            } else {
+                bool adestrado = lerInt("Adestrado? (1 = sim, 0 = nao): ") == 1;
+                f.cadastrarCao(abrigo, cod, nome, raca, idade, porte, caracteristica, status, adestrado);
+                std::cout << "Cao cadastrado." << std::endl;
+            }
+            break;
+        }
+        case 2: {
+            int cod = lerInt("Codigo do animal: ");
+            std::string status = lerTexto("Novo status: ");
+            f.mudarStatusAnimal(abrigo, cod, status);
+            std::cout << "Status atualizado para " << abrigo.getStatusAnimal(cod) << "." << std::endl;
+            break;
+        }
+        case 3:
+            f.gerarRelatorioDoacoes();
+            break;
+        case 4: {
+            int cod = lerInt("Codigo do animal: ");
+            std::string data = lerTexto("Data (dd/mm/aaaa): ");
+            std::string descricao = lerTexto("Descricao: ");
+            f.registrarAtendimentoMedico(abrigo, cod, descricao, data);
+            break;
+        }
+        case 5:
+            f.consultarVisitasAgendadas(abrigo);
+            break;
+        case 6: {
+            bool temPendente = false;
+            for (const Adocao& a : adocoes) {
+                if (a.getStatus() == "Pendente") {
+                    temPendente = true;
+                    std::cout << "Solicitacao " << a.getCodigo()
+                              << " | Solicitante: " << a.getSolicitante()->getNome()
+                              << " | Animal: " << a.getAnimal()->getNome()
+                              << " | Data: " << a.getDataSolicitacao() << std::endl;
+                }
+            }
+            if (!temPendente) {
+                std::cout << "Nenhuma solicitacao pendente." << std::endl;
+                break;
+            }
+            Adocao& adocao = buscarAdocao(lerInt("Codigo da solicitacao: "));
+            bool aprovado = lerInt("Aprovar? (1 = sim, 0 = nao): ") == 1;
+            std::string data = lerTexto("Data (dd/mm/aaaa): ");
+            std::string justificativa = lerTexto("Justificativa: ");
+            f.avaliarAdocao(adocao, aprovado, data, justificativa);
+            break;
+        }
+        case 7:
+            listarAnimais();
+            break;
+        case 8:
+            RegistroMedico::exibirRegistro(lerInt("Codigo do animal: "));
+            break;
+        case 9:
+            abrigo.confirmarVisita(lerInt("Codigo da visita: "));
+            std::cout << "Visita confirmada." << std::endl;
+            break;
+        case 10:
+            abrigo.realizarVisita(lerInt("Codigo da visita: "));
+            std::cout << "Visita realizada." << std::endl;
+            break;
+        case 11: {
+            int cod = lerInt("Codigo da visita: ");
+            std::string data = lerTexto("Nova data (dd/mm/aaaa): ");
+            std::string horario = lerTexto("Novo horario (hh:mm): ");
+            abrigo.remarcarVisita(cod, data, horario);
+            std::cout << "Visita remarcada." << std::endl;
+            break;
+        }
+        default:
+            std::cout << "Opcao invalida." << std::endl;
+    }
+}

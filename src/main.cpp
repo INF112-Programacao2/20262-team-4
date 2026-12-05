@@ -5,15 +5,17 @@
 #include <string>
 #include "excecoes.hpp"
 #include "headless.hpp"
+#include "menu.hpp"
 
 int main(int argc, char* argv[]){
     try{
         //**MENU INTERATIVO**
         if(argc==1){
-            std::cout << "Modo interativo em construcao." << std::endl;
+            Menu menu;
+            menu.executar();
             return 0;
         }
-        
+
         //**MODO HEADLESS**
         if(argc==4 && std::string(argv[1])=="--headless"){
             std::ifstream entrada(argv[2]);
@@ -34,7 +36,4 @@ int main(int argc, char* argv[]){
         std::cerr << e.what() << std::endl;
         return 1;
     }
-
-
-    return 0;
 }
