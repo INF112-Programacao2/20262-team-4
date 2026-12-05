@@ -9,6 +9,8 @@
 #include "abrigo.hpp"
 #include "registroMedico.hpp"
 #include "doacao.hpp"
+#include "relatorioAnimais.hpp"
+#include "relatorioVisitas.hpp"
 
 void Headless::executar(std::ifstream& entrada, std::ofstream& saida){
     std::string comando;
@@ -219,6 +221,12 @@ void Headless::executar(std::ifstream& entrada, std::ofstream& saida){
                 }
                abrigo.remarcarVisita(codigo, novaData, novoHorario);
                 saida << "OK: Visita " << codigo << " remarcada para " << novaData << " as " << novoHorario << "." << std::endl;  
+            }
+            else if(comando == "RELATORIO_ANIMAIS"){
+                RelatorioAnimais(abrigo).gerar(saida);
+            }
+            else if(comando == "RELATORIO_VISITAS"){
+                RelatorioVisitas(abrigo).gerar(saida);
             }
             else {
                 std::string resto;
