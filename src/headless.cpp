@@ -13,6 +13,40 @@
 #include "relatorioVisitas.hpp"
 #include "adocao.hpp"
 #include "excecoes.hpp"
+#include "relatorioDoacoes.hpp"
+#include "relatorioRegistrosMedicos.hpp"
+
+static void escreverRegistrosMedicos(std::ostream& saida, int codigoAnimal){
+    std::ifstream arquivo("Historico_Registro_Medico.txt");
+    if(!arquivo.is_open()){
+        throw std::runtime_error("Erro ao abrir historico de Registros Medicos");
+    }
+    std::string palavra, dataLida, tratamento;
+    int codigoRegistro, codigoAnimalLido;
+    bool encontrou = false;
+
+    while(arquivo >> palavra){
+        if(palavra == "CODIGO:"){
+            arquivo >> codigoRegistro;
+            arquivo >> palavra >> palavra;      // "CODIGO" "ANIMAL:"
+            arquivo >> codigoAnimalLido;
+            arquivo >> palavra >> dataLida;     // "DATA:" e a data
+            arquivo >> palavra;                 // "DESCRICAO:"
+            std::getline(arquivo, tratamento);
+
+            if(codigoAnimalLido == codigoAnimal){
+                encontrou = true;
+                saida << "\nCODIGO: " << std::setw(3) << std::setfill('0') << codigoRegistro << std::setfill(' ') << std::endl;
+                saida << "CODIGO ANIMAL: " << codigoAnimalLido << std::endl;
+                saida << "DATA: " << dataLida << std::endl;
+                saida << "DESCRICAO:" << tratamento << std::endl;
+            }
+        }
+    }
+    if(!encontrou){
+        saida << "Nenhum registro medico encontrado para este animal." << std::endl;
+    }
+}
 
 void Headless::executar(std::ifstream& entrada, std::ofstream& saida){
     std::string comando;
@@ -127,7 +161,7 @@ void Headless::executar(std::ifstream& entrada, std::ofstream& saida){
                 if(!(entrada >> codAnimal)){
                     throw std::invalid_argument("Codigo de animal invalido.");
                 }
-                RegistroMedico::exibirRegistro(codAnimal);
+                escreverRegistrosMedicos(saida, codAnimal);
                 saida << "OK: Consulta de registro medico concluida para " << codAnimal << std::endl;
             }
             //PARTE DE DOACAO
@@ -174,7 +208,7 @@ void Headless::executar(std::ifstream& entrada, std::ofstream& saida){
                 saida << "OK: Recibo emitido para doacao codigo " << d.getCodigoDoacao() << std::endl;
             }
             else if(comando == "DOACAO_HIST"){
-                Doacao::VisualizarHistorico();
+                RelatorioDoacoes().gerar(saida);
                 saida << "OK: Historico de doacoes exibido." << std::endl;
             }
             //PARTE DE VISITA:
@@ -224,11 +258,18 @@ void Headless::executar(std::ifstream& entrada, std::ofstream& saida){
                abrigo.remarcarVisita(codigo, novaData, novoHorario);
                 saida << "OK: Visita " << codigo << " remarcada para " << novaData << " as " << novoHorario << "." << std::endl;  
             }
+            //PARTE DE RELATORIOS
             else if(comando == "RELATORIO_ANIMAIS"){
                 RelatorioAnimais(abrigo).gerar(saida);
             }
             else if(comando == "RELATORIO_VISITAS"){
                 RelatorioVisitas(abrigo).gerar(saida);
+            }
+            else if(comando == "RELATORIO_DOACOES"){
+                RelatorioDoacoes().gerar(saida);
+            }
+            else if(comando == "RELATORIO_REGISTROS_MEDICOS"){
+                RelatorioRegistrosMedicos().gerar(saida);
             }
             // PARTE DE ADOCAO
             else if(comando=="SOLICITAR_ADOCAO"){
