@@ -4,9 +4,9 @@
 // o construtor repassa os dados comuns para Animal (fixando a especie "Cao")
 // e inicializa o atributo proprio da classe.
 Cao::Cao(int codigo, std::string nome, std::string raca, int idade,
-         std::string porte, std::string caracteristicaPrincipal,
+         std::string porte, std::string genero, std::string caracteristicaPrincipal,
          std::string status, bool adestrado)
-    : Animal(codigo, nome, "Cao", raca, idade, porte, caracteristicaPrincipal, status) {
+    : Animal(codigo, nome, "Cao", raca, idade, porte, genero, caracteristicaPrincipal, status) {
     setAdestrado(adestrado);
 }
 

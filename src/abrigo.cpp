@@ -22,7 +22,7 @@ int Abrigo::buscarPosicaoVisita(int codigo) const{
 }
 
 //----Gestao de animais----
-void Abrigo::cadastrarGato(int codigo, const std::string& nome, const std::string& raca, int idade, const std::string& porte, const std::string& caracteristica, const std::string& status){
+void Abrigo::cadastrarGato(int codigo, const std::string& nome, const std::string& raca, int idade, const std::string& porte, const std::string& genero, const std::string& caracteristica, const std::string& status){
     //impedir de dois animais terem o mesmo codigo
     for (const auto& a : animais)
         if (a->getCodigo() == codigo)
@@ -32,10 +32,10 @@ void Abrigo::cadastrarGato(int codigo, const std::string& nome, const std::strin
         throw std::invalid_argument("Nome vazio para CAD_GATO.");
     }
     //guarda gato no vetor
-    animais.push_back(std::make_unique<Gato>(codigo, nome, raca, idade, porte, caracteristica, status));
+    animais.push_back(std::make_unique<Gato>(codigo, nome, raca, idade, porte, genero, caracteristica, status));
 }
 
-void Abrigo::cadastrarCao(int codigo, const std::string& nome, const std::string& raca, int idade, const std::string& porte, const std::string& caracteristica, const std::string& status, bool adestrado){
+void Abrigo::cadastrarCao(int codigo, const std::string& nome, const std::string& raca, int idade, const std::string& porte, const std::string& genero, const std::string& caracteristica, const std::string& status, bool adestrado){
     //mesma validacao de codigo que 'gato'
     for (const auto& a : animais)
         if (a->getCodigo() == codigo)
@@ -43,7 +43,7 @@ void Abrigo::cadastrarCao(int codigo, const std::string& nome, const std::string
     if (nome.empty()) {
         throw std::invalid_argument("Nome vazio para CAD_CAO.");
     }
-    animais.push_back(std::make_unique<Cao>(codigo, nome, raca, idade, porte, caracteristica, status, adestrado));
+    animais.push_back(std::make_unique<Cao>(codigo, nome, raca, idade, porte, genero, caracteristica, status, adestrado));
 }
 
 //devolve o ponteiro do animal

@@ -12,6 +12,7 @@ class Animal {
         std::string raca;
         int idade;
         std::string porte;
+        std::string genero;
         std::string caracteristicaPrincipal;
         std::string status;
 
@@ -27,9 +28,13 @@ class Animal {
         static const std::string MEDIO;
         static const std::string GRANDE;
 
+        // valores validos de genero
+        static const std::string MACHO;
+        static const std::string FEMEA;
+
         // construtor e destrutor
         Animal(int codigo, std::string nome, std::string especie, std::string raca,
-               int idade, std::string porte, std::string caracteristicaPrincipal,
+               int idade, std::string porte, std::string genero, std::string caracteristicaPrincipal,
                std::string status);
         // destrutor virtual garante a destruicao correta de objetos filhos
         virtual ~Animal();
@@ -41,6 +46,7 @@ class Animal {
         std::string getRaca() const;
         int getIdade() const;
         std::string getPorte() const;
+        std::string getGenero() const;
         std::string getCaracteristicaPrincipal() const;
         std::string getStatus() const;
 
@@ -51,6 +57,7 @@ class Animal {
         void setRaca(std::string raca);
         void setIdade(int idade);
         void setPorte(std::string porte);
+        void setGenero(std::string genero);
         void setCaracteristicaPrincipal(std::string caracteristica);
         void setStatus(std::string status);
 

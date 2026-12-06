@@ -17,6 +17,7 @@ void RelatorioAnimais::gerar(std::ofstream& out) const{
         out << "\nCODIGO: " << animais[i]->getCodigo() << std::endl;
         out << "NOME: " << animais[i]->getNome() << std::endl;
         out << "ESPECIE: " << animais[i]->getEspecie() << std::endl;
+        out << "GENERO: " << animais[i]->getGenero() << std::endl;
         out << "RACA: " << animais[i]->getRaca() << std::endl;
         out << "IDADE: " << animais[i]->getIdade() << std::endl;
         out << "PORTE: " << animais[i]->getPorte() << std::endl;

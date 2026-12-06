@@ -14,6 +14,10 @@ const std::string Animal::PEQUENO = "Pequeno";
 const std::string Animal::MEDIO = "Medio";
 const std::string Animal::GRANDE = "Grande";
 
+// definicao das constantes de genero
+const std::string Animal::MACHO = "Macho";
+const std::string Animal::FEMEA = "Femea";
+
 // converte para minusculas, para comparar texto sem diferenciar maiusculas
 static std::string minusculas(std::string s) {
     for (char &c : s) {
@@ -24,7 +28,7 @@ static std::string minusculas(std::string s) {
 
 // construtor utiliza os setters para que os atributos sejam validados
 Animal::Animal(int codigo, std::string nome, std::string especie, std::string raca,
-               int idade, std::string porte, std::string caracteristicaPrincipal,
+               int idade, std::string porte, std::string genero, std::string caracteristicaPrincipal,
                std::string status) {
     setCodigo(codigo);
     setNome(nome);
@@ -32,6 +36,7 @@ Animal::Animal(int codigo, std::string nome, std::string especie, std::string ra
     setRaca(raca);
     setIdade(idade);
     setPorte(porte);
+    setGenero(genero);
     setCaracteristicaPrincipal(caracteristicaPrincipal);
     setStatus(status);
 }
@@ -56,6 +61,9 @@ int Animal::getIdade() const {
 }
 std::string Animal::getPorte() const { 
     return porte; 
+}
+std::string Animal::getGenero() const {
+    return genero;
 }
 std::string Animal::getCaracteristicaPrincipal() const { 
     return caracteristicaPrincipal; 
@@ -114,6 +122,18 @@ void Animal::setPorte(std::string porte) {
     }
 }
 
+// aceita qualquer combinacao de maiusculas/minusculas e guarda o valor padronizado
+void Animal::setGenero(std::string genero) {
+    std::string g = minusculas(genero);
+    if (g == minusculas(MACHO)) {
+        this->genero = MACHO;
+    } else if (g == minusculas(FEMEA)) {
+        this->genero = FEMEA;
+    } else {
+        throw GeneroInvalidoException(genero);
+    }
+}
+
 void Animal::setCaracteristicaPrincipal(std::string caracteristica) {
     if (caracteristica.empty()) {
         throw DadoInvalidoException("Caracteristica principal nao pode ser vazia");
@@ -143,6 +163,7 @@ void Animal::fornecerDados() const {
               << "Codigo: " << codigo << "\n"
               << "Nome: " << nome << "\n"
               << "Especie: " << especie << "\n"
+              << "Genero: " << genero << "\n"
               << "Raca: " << raca << "\n"
               << "Idade: " << idade << " ano(s)\n"
               << "Porte: " << porte << "\n"
