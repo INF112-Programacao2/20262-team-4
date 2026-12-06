@@ -83,7 +83,7 @@ std::string Abrigo::agendarVisita(int codigo, const std::string& nome, const std
     }
     Animal* animal = getAnimal(codigoAnimal);   //lanca excecao se o animal nao existir
     if(!animal->estaDisponivelParaAdocao())
-        throw AnimalIndisponivelException(animal->getNome());
+        throw std::invalid_argument("Animal '" + animal->getNome() + "' nao disponivel para visita.");
 
     Visita v(codigo, nome, data, horario, animal);
     visitas.push_back(v);
@@ -151,31 +151,6 @@ void Abrigo::solicitarAdocao(int codigo, Usuario* usuario, int codigoAnimal, con
 //avaliar/cancelar altera a adocao guardada
 Adocao& Abrigo::getAdocao(int codigo) { 
     return adocoes[buscarPosicaoAdocao(codigo)]; 
-}
-
-//----Geradores de codigo----
-//geram o proximo codigo livre para animal/visita/adocao
-//evita digitar codigo manualmente
-int Abrigo::proximoCodigoAnimal() const {
-    int maior = 0;
-    for (const auto& a : animais) 
-        if (a->getCodigo() > maior) 
-            maior = a->getCodigo();
-    return maior + 1;
-}
-
-int Abrigo::proximoCodigoVisita() const {
-    int maior = 0;
-    for (const Visita& v : visitas)
-        if (v.getCodigo() > maior) maior = v.getCodigo();
-    return maior + 1;
-}
-
-int Abrigo::proximoCodigoAdocao() const {
-    int maior = 0;
-    for (const Adocao& a : adocoes)
-        if (a.getCodigo() > maior) maior = a.getCodigo();
-    return maior + 1;
 }
 
 //----Leitura para listagens----
