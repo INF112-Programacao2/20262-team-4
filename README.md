@@ -32,15 +32,15 @@ classDiagram
 
     class Pessoa {
         <<abstract>>
-        -string nome
-        -string endereco
-        -string telefone
-        -int codigo
+        #string nome
+        #string endereco
+        #string telefone
+        #int codigo
         +atualizarCadastro()
-        +exibirMenu()
+        +exibirMenu()*
     }
     class Usuario {
-        +exibirMenu()
+        -vector~int~ favoritos
         +buscarAnimal()
         +adicionarFavorito()
         +removerFavorito()
@@ -53,14 +53,15 @@ classDiagram
         +cancelarSolicitacao()
     }
     class Funcionario {
-        +exibirMenu()
-        +cadastrarAnimal()
+        +cadastrarGato()
+        +cadastrarCao()
         +mudarStatusAnimal()
         +gerarRelatorioDoacoes()
         +registrarAtendimentoMedico()
         +consultarVisitasAgendadas()
         +avaliarAdocao()
     }
+
     class Animal {
         -int codigo
         -string nome
@@ -74,21 +75,31 @@ classDiagram
         +atualizarStatus()
         +estaDisponivelParaAdocao()
     }
+    class Gato
+    class Cao {
+        -bool adestrado
+    }
+
     class Doacao {
-        -int codigo
+        -int codigoDoacao
         -double valor
+        -string item
+        -int quantidade
         -string data
-        +VisualizarHistorico()
         +registrarContribuicao()
         +emitirRecibo()
+        +visualizarHistorico()$
     }
     class Visita {
         -int codigo
+        -string nomeVisitante
         -string dataVisita
-        -string status
+        -string horarioVisita
+        -StatusVisita status
         +confirmarAgendamento()
         +cancelarVisita()
         +marcarComoRealizada()
+        +remarcar()
     }
     class Adocao {
         -int codigo
@@ -102,25 +113,46 @@ classDiagram
         +cancelarSolicitacao()
     }
     class RegistroMedico {
-        -int codigo
+        -int codigoRegistro
         -string descricaoTratamento
         -string data
         +salvarRegistroClinico()
-        +exibirRegistro()
+        +exibirRegistro()$
+    }
+    class Abrigo {
+        -vector~Animal~ animais
+        -vector~Visita~ visitas
+        -vector~Adocao~ adocoes
+        +cadastrarGato()
+        +cadastrarCao()
+        +agendarVisita()
+        +solicitarAdocao()
+    }
+    class Relatorio {
+        <<abstract>>
+        +gerar()*
+        +gerarArquivo()
     }
 
     Pessoa <|-- Usuario
     Pessoa <|-- Funcionario
+    Animal <|-- Gato
+    Animal <|-- Cao
+
+    Abrigo "1" *-- "0..*" Animal
+    Abrigo "1" *-- "0..*" Visita
+    Abrigo "1" *-- "0..*" Adocao
 
     Usuario "1" --> "0..5" Animal : favoritos
-    Usuario "1" --> "0..*" Doacao : faz
-    Usuario "1" --> "0..*" Visita : agenda
-    Usuario "1" --> "0..*" Adocao : solicita
-    Funcionario "1" --> "0..*" Adocao : avalia
-    Funcionario "1" --> "0..*" RegistroMedico : registra
-    Visita "0..*" --> "1" Animal : refere se a
-    Adocao "0..*" --> "1" Animal : refere se a
-    RegistroMedico "0..*" --> "1" Animal : paciente
+    Usuario ..> Doacao : faz
+    Usuario ..> Visita : agenda
+    Adocao "0..*" --> "1" Usuario : solicitante
+    Adocao "0..*" --> "0..1" Funcionario : avaliador
+    Adocao "0..*" --> "1" Animal
+    Visita "0..*" --> "0..1" Animal
+    Funcionario ..> RegistroMedico : registra
+    RegistroMedico ..> Animal : paciente
+    Relatorio ..> Abrigo
 ```
 
 ## 🔄 Como funciona
