@@ -11,8 +11,8 @@ enum class StatusVisita{
 };
 
 class Visita {
-private:
-    int _codigo;
+private:                              
+    int _codigo;                      //identificador unico da visita
     std::string _nomeVisitante;
     std::string _dataVisita;
     std::string _horarioVisita;
@@ -21,8 +21,10 @@ private:
 public:
     //construtor para NOVAS VISITAS criadas no sistema:
     Visita(int codigo, const std::string& nomeVisitante,const std::string& dataVisita, const std::string& horarioVisita, Animal* animal = nullptr);
+
     //construtor para carregar visitas ja existentes(via arquivo .txt)
     Visita(int codigo, const std::string& nomeVisitante, const std::string& dataVisita, const std::string& horarioVisita, StatusVisita statusInicial, Animal* animal = nullptr);
+    
     //transicoes de estado
     void confirmarAgendamento();
     void cancelarVisita();

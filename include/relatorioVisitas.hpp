@@ -9,6 +9,7 @@ private:
     const Abrigo& _abrigo;
 public:
     RelatorioVisitas(const Abrigo& abrigo);
+    //sobrescreve gerar() da classe Relatorio
     void gerar(std::ofstream& saida) const override;
 };
 

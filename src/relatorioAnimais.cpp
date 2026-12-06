@@ -5,13 +5,14 @@ RelatorioAnimais::RelatorioAnimais(const Abrigo& abrigo) : _abrigo(abrigo){}
 void RelatorioAnimais::gerar(std::ofstream& out) const{
     const std::vector<std::unique_ptr<Animal>>& animais = _abrigo.getAnimais();
 
+    //se nao tiver animais
     if(animais.empty()){
         out << "Nenhum animal cadastrado." << std::endl;
         return;
     }
 
     out << "========== ANIMAIS CADASTRADOS ==========" << std::endl;
-
+    //escreve os dados de cada animal
     for(unsigned int i = 0; i < animais.size(); i++){
         out << "\nCODIGO: " << animais[i]->getCodigo() << std::endl;
         out << "NOME: " << animais[i]->getNome() << std::endl;
