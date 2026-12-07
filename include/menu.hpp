@@ -9,6 +9,7 @@
 #include "abrigo.hpp"
 #include "adocao.hpp"
 
+//interface interativa do sistema 
 class Menu {
 private:
     std::vector<std::unique_ptr<Usuario>> usuarios;
