@@ -23,6 +23,7 @@ private:
     void opcoesUsuario(Usuario& u, int opcao);
     void opcoesFuncionario(Funcionario& f, int opcao);
     void listarAnimais() const;
+    void menuRelatorios() const;
     Adocao& buscarAdocao(int codigo);
 
 public:

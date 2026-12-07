@@ -6,10 +6,11 @@ Funcionario::Funcionario(int codigo, std::string nome, std::string endereco, std
 
 void Funcionario::exibirMenu() {
     std::cout << "\n=== MENU DO FUNCIONARIO: " << nome << " ===\n";
-    std::cout << "1. Cadastrar Animal\n2. Mudar Status Animal\n3. Gerar Relatorio de Doacoes\n";
-    std::cout << "4. Registrar Atendimento Medico\n5. Consultar Visitas Agendadas\n";
-    std::cout << "6. Avaliar Adocao\n7. Listar Animais\n8. Ver Registros Medicos\n";
-    std::cout << "9. Confirmar Visita\n10. Realizar Visita\n11. Remarcar Visita\n0. Sair\n";
+    std::cout << "1. Cadastrar Animal\n2. Mudar Status Animal\n";
+    std::cout << "3. Registrar Atendimento Medico\n4. Consultar Visitas Agendadas\n";
+    std::cout << "5. Avaliar Adocao\n6. Listar Animais\n7. Ver Registros Medicos\n";
+    std::cout << "8. Confirmar Visita\n9. Realizar Visita\n10. Remarcar Visita\n";
+    std::cout << "11. Relatorios\n0. Sair\n";
 }
 
 void Funcionario::cadastrarGato(Abrigo& abrigo, int codigo, std::string nome, std::string raca,

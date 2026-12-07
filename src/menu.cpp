@@ -1,11 +1,18 @@
 #include "menu.hpp"
 #include "excecoes.hpp"
 #include "registroMedico.hpp"
+#include "relatorio.hpp"
+#include "relatorioAnimais.hpp"
+#include "relatorioVisitas.hpp"
+#include "relatorioDoacoes.hpp"
+#include "relatorioRegistrosMedicos.hpp"
 #include <cstdlib>
 #include <exception>
 #include <iostream>
 #include <limits>
 #include <string>
+#include <memory>
+#include <fstream>
 
 static int lerInt(const std::string& pergunta) {
     int v;
@@ -135,6 +142,62 @@ Adocao& Menu::buscarAdocao(int codigo) {
     throw RegistroNaoEncontradoException("Adocao", codigo);
 }
 
+void Menu::menuRelatorios() const {
+    while (true) {
+        std::cout << "\n=== RELATORIOS ===\n";
+        std::cout << "1. Relatorio de Animais\n";
+        std::cout << "2. Relatorio de Visitas\n";
+        std::cout << "3. Relatorio de Doacoes\n";
+        std::cout << "4. Relatorio de Registros Medicos\n";
+        std::cout << "0. Voltar\n";
+        int op = lerInt("Opcao: ");
+        if (op == 0) return;
+
+        std::unique_ptr<Relatorio> relatorio;
+        std::string nomePadrao;
+
+        switch (op) {
+            case 1:
+                relatorio = std::make_unique<RelatorioAnimais>(abrigo);
+                nomePadrao = "relatorio_animais.txt";
+                break;
+            case 2:
+                relatorio = std::make_unique<RelatorioVisitas>(abrigo);
+                nomePadrao = "relatorio_visitas.txt";
+                break;
+            case 3:
+                relatorio = std::make_unique<RelatorioDoacoes>();
+                nomePadrao = "relatorio_doacoes.txt";
+                break;
+            case 4:
+                relatorio = std::make_unique<RelatorioRegistrosMedicos>();
+                nomePadrao = "relatorio_registros_medicos.txt";
+                break;
+            default:
+                std::cout << "Opcao invalida." << std::endl;
+                continue;
+        }
+
+        std::string nome = "tests/" + nomePadrao;
+
+        try {
+            relatorio->gerarArquivo(nome);
+
+            std::ifstream leitura(nome);
+            std::string linha;
+            std::cout << std::endl;
+            while (std::getline(leitura, linha)) {
+                std::cout << linha << std::endl;
+            }
+            leitura.close();
+
+            std::cout << "Relatorio gerado em '" << nome << "'." << std::endl;
+        } catch (const std::exception& e) {
+            std::cout << "Erro: " << e.what() << std::endl;
+        }
+    }
+}
+
 void Menu::opcoesUsuario(Usuario& u, int opcao) {
     switch (opcao) {
         case 1:
@@ -240,28 +303,25 @@ void Menu::opcoesFuncionario(Funcionario& f, int opcao) {
             std::cout << "Status atualizado para " << abrigo.getStatusAnimal(cod) << "." << std::endl;
             break;
         }
-        case 3:
-            f.gerarRelatorioDoacoes();
-            break;
-        case 4: {
+        case 3: {
             int cod = lerInt("Codigo do animal: ");
             std::string data = lerTexto("Data (dd/mm/aaaa): ");
             std::string descricao = lerTexto("Descricao: ");
             f.registrarAtendimentoMedico(abrigo, cod, descricao, data);
             break;
         }
-        case 5:
+        case 4:
             f.consultarVisitasAgendadas(abrigo);
             break;
-        case 6: {
+        case 5: {
             bool temPendente = false;
             for (const Adocao& a : adocoes) {
                 if (a.getStatus() == "Pendente") {
                     temPendente = true;
                     std::cout << "Solicitacao " << a.getCodigo()
-                              << " | Solicitante: " << a.getSolicitante()->getNome()
-                              << " | Animal: " << a.getAnimal()->getNome()
-                              << " | Data: " << a.getDataSolicitacao() << std::endl;
+                    << " | Solicitante: " << a.getSolicitante()->getNome()
+                    << " | Animal: " << a.getAnimal()->getNome()
+                    << " | Data: " << a.getDataSolicitacao() << std::endl;
                 }
             }
             if (!temPendente) {
@@ -275,21 +335,21 @@ void Menu::opcoesFuncionario(Funcionario& f, int opcao) {
             f.avaliarAdocao(adocao, aprovado, data, justificativa);
             break;
         }
-        case 7:
+        case 6:
             listarAnimais();
             break;
-        case 8:
+        case 7:
             RegistroMedico::exibirRegistro(lerInt("Codigo do animal: "));
             break;
-        case 9:
+        case 8:
             abrigo.confirmarVisita(lerInt("Codigo da visita: "));
             std::cout << "Visita confirmada." << std::endl;
             break;
-        case 10:
+        case 9:
             abrigo.realizarVisita(lerInt("Codigo da visita: "));
             std::cout << "Visita realizada." << std::endl;
             break;
-        case 11: {
+        case 10: {
             int cod = lerInt("Codigo da visita: ");
             std::string data = lerTexto("Nova data (dd/mm/aaaa): ");
             std::string horario = lerTexto("Novo horario (hh:mm): ");
@@ -297,6 +357,9 @@ void Menu::opcoesFuncionario(Funcionario& f, int opcao) {
             std::cout << "Visita remarcada." << std::endl;
             break;
         }
+        case 11:
+            menuRelatorios();
+            break;
         default:
             std::cout << "Opcao invalida." << std::endl;
     }
