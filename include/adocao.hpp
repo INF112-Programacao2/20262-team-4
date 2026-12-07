@@ -13,15 +13,15 @@ private:
     int _codigo;
     std::string _dataSolicitacao;
     std::string _dataAvaliacao;
-    std::string _status;
-    std::string _justificativa;
+    std::string _status; // Pendente, Aprovada, Recusada, Cancelada 
+    std::string _justificativa; //justificativa de aprovar ou recusar pedido de adoção
 
     Usuario* _solicitante; // user que solicita adocao
     Funcionario* _avaliador; // funcionario que avalia o processo de adocao
     Animal* _animal; // animal a ser adotado
 
 public:
-    Adocao(int codigo); // possui apenas (codigo) pois os demais dados so sao conhecidos posteriormente
+    Adocao(int codigo); // possui apenas "codigo" pois os demais dados so sao conhecidos posteriormente
                         // e sao preenchidos por outras funcoces
     void registrarSolicitacao(Usuario* usuario, Animal* animal, std::string data);      
     // aprovar e cancelar solicitação
