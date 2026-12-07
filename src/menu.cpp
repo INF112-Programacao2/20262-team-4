@@ -138,7 +138,7 @@ Adocao& Menu::buscarAdocao(int codigo) {
 void Menu::opcoesUsuario(Usuario& u, int opcao) {
     switch (opcao) {
         case 1:
-            u.buscarAnimal(abrigo, lerTexto("Buscar: "));
+            u.buscarAnimal(abrigo, lerTexto("Buscar por nome: "));
             break;
         case 2:
             u.adicionarFavorito(abrigo, lerInt("Codigo do animal: "));

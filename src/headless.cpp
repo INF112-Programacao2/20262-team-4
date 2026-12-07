@@ -271,10 +271,12 @@ void Headless::executar(std::ifstream& entrada, std::ofstream& saida){
             else if(comando == "RELATORIO_REGISTROS_MEDICOS"){
                 RelatorioRegistrosMedicos().gerar(saida);
             }
+
             // PARTE DE ADOCAO
             else if(comando=="SOLICITAR_ADOCAO"){
                 int codAdocao, codUsuario, codAnimal;
                 std::string data;
+                
                 if(!(entrada >> codAdocao >> codUsuario >> codAnimal >> data)){
                     throw std::invalid_argument("Dados invalidos para SOLICITAR_ADOCAO.");
                 }
@@ -333,7 +335,8 @@ void Headless::executar(std::ifstream& entrada, std::ofstream& saida){
                     << ", animal " << adocao.getAnimal()->getNome()
                     << ", solicitada em " << adocao.getDataSolicitacao() << std::endl;
             }
-
+            // FIM DA PARTE DE ADOCAO
+            
             else {
                 std::string resto;
                 std::getline(entrada, resto);
