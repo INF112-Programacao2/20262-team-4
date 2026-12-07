@@ -7,6 +7,7 @@ Sistema desenvolvido para auxiliar abrigos na organização do cuidado e da ado�
 - [Sobre o projeto](#-sobre-o-projeto)
 - [Objetivo](#-objetivo)
 - [Como funciona](#-como-funciona)
+- [Como compilar e executar](#-como-compilar-e-executar)
 - [Integrantes](#-integrantes)
 
 ## 📖 Sobre o projeto
@@ -172,6 +173,93 @@ classDiagram
 - Consulta as visitas agendadas para se organizar.
 - Avalia os pedidos de adoção.
 - Acompanha as doações e gera relatórios das contribuições recebidas.
+
+## ⚙️ Como compilar e executar
+
+### 📋 Requisitos
+- Compilador `g++` com suporte a C++14
+- `make`
+- `git` (necessário apenas para clonar o repositório)
+- Linux ou Windows com WSL
+
+### 💾 Obter o código
+**Clonar com o Git**
+```bash
+git clone https://github.com/INF112-Programacao2/20262-team-4.git
+cd 20262-team-4
+```
+
+### 🧩 Compilar
+Na pasta raíz do projeto, execute:
+
+```bash
+make
+```
+
+O executável é gerado em "build/abrigo".
+
+### 💻 Modo interativo
+Execute o trecho abaixo na raíz do projeto:
+```bash
+make run
+```
+
+O programa abre um menu no terminal. Escolha uma opção digitando o número correspondente.
+
+### 🤖 Modo headless
+Nesse modo, o programa lê os comando de um arquivo de texto de entrada, executa um por linha e escreve o seu resultado em um arquivo de saída.
+
+Na raíz do projeto, execute:
+
+```bash
+make run ARGS="--headless tests/entrada.txt saida.txt"
+```
+
+Ou, depois de compilar:
+```bash
+./build/abrigo --headless tests/entrada.txt saida.txt
+```
+
+### 📄 Formato do arquivo de entrada (headless)
+O arquivo de texto deve ter um comando por linha, com os valores (parâmetros) separados por espaço. Os campos de texto (nome, descrição, justificativa) vão por último.
+
+**Comandos disponíveis e seus respectivos parâmetros**
+
+`CAD_CAO codigo idade porte genero status adestradoInt raca caracteristica`  
+`CAD_GATO codigo idade porte genero status raca caracteristica`  
+`CAD_USUARIO codigo telefone endereco`  
+`CAD_FUNC codigo telefone endereco`  
+
+`ANIMAL_DISPONIVEL codigo`  
+`ANIMAL_STATUS codigo novoStatus`  
+`ANIMAL_ADESTRADO codigo adestradoInt`  
+
+`VISITA_AGENDAR codigo data horario codigoAnimal nome`  
+`VISITA_CONFIRMAR codigo`  
+`VISITA_REALIZAR codigo`  
+`VISITA_REMARCAR codigo novaData novoHorario`  
+`VISITA_CANCELAR codigo`  
+
+`DOACAO_MONETARIA valor data`  
+`DOACAO_ITEM quantidade data item`  
+`DOACAO_RECIBO valor data`  
+`DOACAO_HIST`  
+
+`REG_MED codAnimal data`  
+`VER_MED codAnimal`  
+
+`RELATORIO_ANIMAIS`  
+`RELATORIO_VISITAS`  
+`RELATORIO_DOACOES`  
+`RELATORIO_REGISTROS_MEDICOS`  
+
+`SOLICITAR_ADOCAO codAdocao codUsuario codAnimal data`  
+`APROVAR_ADOCAO codAdocao codFuncionario data justificativa`  
+`REPROVAR_ADOCAO codAdocao codFuncionario data justificativa`  
+`CANCELAR_ADOCAO codAdocao`  
+`CONSULTAR_ADOCAO codAdocao`  
+
+Observação: comandos que falham são registrados no arquivo de saída com o prefixo `ERRO:`.
 
 ## 👥 Integrantes
 
