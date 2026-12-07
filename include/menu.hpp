@@ -21,8 +21,6 @@ private:
     int proximaAdocao = 1;
 
     void rodarSessao(Pessoa& pessoa);
-    void opcoesUsuario(Usuario& u, int opcao);
-    void opcoesFuncionario(Funcionario& f, int opcao);
     void listarAnimais() const;
     void menuRelatorios() const;
     Adocao& buscarAdocao(int codigo);
@@ -31,6 +29,11 @@ public:
     Menu() = default;
     ~Menu() = default;
     void executar();
+
+    //Usuario e Funcionario chamam o conjunto
+    // de opcoes correto dentro de executarOpcao() (polimorfismo)
+    void opcoesUsuario(Usuario& u, int opcao);
+    void opcoesFuncionario(Funcionario& f, int opcao);
 };
 
 #endif

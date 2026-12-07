@@ -11,15 +11,16 @@
 
 class Usuario : public Pessoa {
 private:
-    std::vector<int> favoritos; // Guarda até 5 códigos de animais (0..5 do diagrama)
-    static const int MAX_FAVORITOS = 5; //quant. máx de favoritar
+    std::vector<int> favoritos; // guarda até 5 códigos de animais 
+    static const int MAX_FAVORITOS = 5; //quantidade max de favoritar
 
 public:
     Usuario(int codigo, std::string nome, std::string endereco, std::string telefone);
 
     void exibirMenu() override;
+    void executarOpcao(int opcao, Menu& menu) override;
 
-    //Métodos
+    //métodos
     void buscarAnimal(const Abrigo& abrigo, std::string termo) const;
     void adicionarFavorito(const Abrigo& abrigo, int codigoAnimal);
     void removerFavorito(int codigoAnimal);

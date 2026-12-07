@@ -1,5 +1,6 @@
 #include "usuario.hpp"
 #include "excecoes.hpp"
+#include "menu.hpp"
 
 #include <algorithm>
 
@@ -12,6 +13,11 @@ void Usuario::exibirMenu() { //interface
     std::cout << "4. Consultar Favoritos\n5. Agendar Visita\n6. Cancelar Visita\n";
     std::cout << "7. Fazer Doacao\n8. Solicitar Adocao\n9. Consultar Solicitacoes\n";
     std::cout << "10. Cancelar Solicitacao\n11. Listar Animais\n0. Sair\n";
+}
+
+// executa a opcao escolhida usando o conjunto de opcoes do usuario
+void Usuario::executarOpcao(int opcao, Menu& menu) {
+    menu.opcoesUsuario(*this, opcao);
 }
 
 void Usuario::buscarAnimal(const Abrigo& abrigo, std::string termo) const {

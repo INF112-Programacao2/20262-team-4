@@ -1,5 +1,6 @@
 #include "funcionario.hpp"
 #include "excecoes.hpp"
+#include "menu.hpp"
 
 Funcionario::Funcionario(int codigo, std::string nome, std::string endereco, std::string telefone)
     : Pessoa(codigo, nome, endereco, telefone) {}
@@ -11,6 +12,11 @@ void Funcionario::exibirMenu() {
     std::cout << "5. Avaliar Adocao\n6. Listar Animais\n7. Ver Registros Medicos\n";
     std::cout << "8. Confirmar Visita\n9. Realizar Visita\n10. Remarcar Visita\n";
     std::cout << "11. Relatorios\n0. Sair\n";
+}
+
+// executa a opcao escolhida usando o conjunto de opcoes do funcionario
+void Funcionario::executarOpcao(int opcao, Menu& menu) {
+    menu.opcoesFuncionario(*this, opcao);
 }
 
 void Funcionario::cadastrarGato(Abrigo& abrigo, int codigo, std::string nome, std::string raca,

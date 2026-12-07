@@ -116,7 +116,7 @@ void Menu::executar() {
     }
 }
 
-//sessao de uma pessoa logada,
+//sessao de uma pessoa logada
 void Menu::rodarSessao(Pessoa& pessoa) {
     while (true) {
         pessoa.exibirMenu();    //polimorfismo: cada tipo de pessoa mostra o seu menu
@@ -124,12 +124,8 @@ void Menu::rodarSessao(Pessoa& pessoa) {
         if (op == 0) return;
 
         try {
-            // olha o tipo de pessoa para mostrar o menu
-            if (Usuario* u = dynamic_cast<Usuario*>(&pessoa)) {
-                opcoesUsuario(*u, op);
-            } else if (Funcionario* f = dynamic_cast<Funcionario*>(&pessoa)) {
-                opcoesFuncionario(*f, op);
-            }
+            //polimorfismo: cada tipo de pessoa executa o seu conjunto de opcoes
+            pessoa.executarOpcao(op, *this);
         } catch (const std::exception& e) {
             //tratamento de erros
             std::cout << "Erro: " << e.what() << std::endl;

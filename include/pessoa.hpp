@@ -4,6 +4,8 @@
 #include <string>
 #include <iostream>
 
+class Menu; 
+
 class Pessoa {
 protected: // 'protected' permite que Funcionario acesse esses atributos diretamente
     std::string nome;
@@ -12,14 +14,16 @@ protected: // 'protected' permite que Funcionario acesse esses atributos diretam
     int codigo;
 
 public:
-    // Construtor
+    // construtor
     Pessoa(int codigo, std::string nome, std::string endereco, std::string telefone);
     virtual ~Pessoa() {} //destrutor
 
     void atualizarCadastro(std::string novoNome, std::string novoEndereco, std::string novoTelefone); // Método comum a todas as pessoas
     virtual void exibirMenu() = 0; 
+    // cada tipo de pessoa decide qual conjunto de opcoes do Menu executar
+    virtual void executarOpcao(int opcao, Menu& menu) = 0;
 
-    // Getters
+    // getters
     std::string getNome() const;
     std::string getEndereco() const;
     std::string getTelefone() const;
