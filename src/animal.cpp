@@ -26,13 +26,20 @@ static std::string minusculas(std::string s) {
     return s;
 }
 
+// valida o codigo 
+static int validarCodigo(int codigo) {
+    if (codigo < 0) {
+        throw DadoInvalidoException("Codigo do animal nao pode ser negativo");
+    }
+    return codigo;
+}
+
 // construtor utiliza os setters para que os atributos sejam validados
-Animal::Animal(int codigo, std::string nome, std::string especie, std::string raca,
+Animal::Animal(int codigo, std::string nome, std::string raca,
                int idade, std::string porte, std::string genero, std::string caracteristicaPrincipal,
-               std::string status) {
-    setCodigo(codigo);
+               std::string status)
+    : codigo(validarCodigo(codigo)) {
     setNome(nome);
-    setEspecie(especie);
     setRaca(raca);
     setIdade(idade);
     setPorte(porte);
@@ -49,9 +56,6 @@ int Animal::getCodigo() const {
 }
 std::string Animal::getNome() const { 
     return nome; 
-}
-std::string Animal::getEspecie() const { 
-    return especie; 
 }
 std::string Animal::getRaca() const { 
     return raca; 
@@ -73,25 +77,11 @@ std::string Animal::getStatus() const {
 }
 
 // setters (validam antes de atribuir)
-void Animal::setCodigo(int codigo) {
-    if (codigo < 0) {
-        throw DadoInvalidoException("Codigo do animal nao pode ser negativo");
-    }
-    this->codigo = codigo;
-}
-
 void Animal::setNome(std::string nome) {
     if (nome.empty()) {
         throw DadoInvalidoException("Nome nao pode ser vazio");
     }
     this->nome = nome;
-}
-
-void Animal::setEspecie(std::string especie) {
-    if (especie.empty()) {
-        throw DadoInvalidoException("Especie nao pode ser vazia");
-    }
-    this->especie = especie;
 }
 
 void Animal::setRaca(std::string raca) {
@@ -162,7 +152,7 @@ void Animal::fornecerDados() const {
     std::cout << "--- Dados do Animal ---\n"
               << "Codigo: " << codigo << "\n"
               << "Nome: " << nome << "\n"
-              << "Especie: " << especie << "\n"
+              << "Especie: " << getEspecie() << "\n"
               << "Genero: " << genero << "\n"
               << "Raca: " << raca << "\n"
               << "Idade: " << idade << " ano(s)\n"

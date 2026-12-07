@@ -15,6 +15,8 @@ class Cao : public Animal {
             std::string status, bool adestrado);
         ~Cao() override;
 
+        std::string getEspecie() const override;
+
         bool getAdestrado() const;
         void setAdestrado(bool adestrado);
 

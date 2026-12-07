@@ -11,6 +11,7 @@ class Gato : public Animal {
              std::string status);
         ~Gato();
 
+        std::string getEspecie() const override;
         void fornecerDados() const override;
 };
 
