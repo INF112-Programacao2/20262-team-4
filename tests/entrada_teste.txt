@@ -1,6 +1,6 @@
 STATUS
-CAD_CAO 1 3 Medio "Disponivel" 1 SRD Calmo Rex de Silva
-CAD_GATO 2 2 Pequeno "Em tratamento" Siames Manso Mimi
+CAD_CAO 1 3 Medio Macho "Disponivel" 1 SRD Calmo Rex de Silva
+CAD_GATO 2 2 Pequeno Femea "Em tratamento" Siames Manso Mimi
 ANIMAL_DISPONIVEL 1
 ANIMAL_DISPONIVEL 2
 ANIMAL_STATUS 2 "Disponivel"
