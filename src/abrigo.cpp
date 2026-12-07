@@ -77,6 +77,33 @@ std::string Abrigo::getStatusAnimal(int codigo) const{
 }
 
 //----Gestao de visitas----
+//conferir conflitos de visita
+static void validarSemConflitoVisita(
+    const std::vector<Visita>& visitas,
+    const std::string& nomeVisitante,
+    const Animal* animal,
+    const std::string& data,
+    const std::string& horario,
+    int codigoIgnorado = -1
+) {
+    for (const Visita& v : visitas) {
+        if (v.getCodigo() == codigoIgnorado) continue;
+
+        StatusVisita st = v.getStatus();
+        if (st == StatusVisita::CANCELADA || st == StatusVisita::REALIZADA) continue;
+
+        if (v.getDataVisita() == data && v.getHorarioVisita() == horario) {
+            if (v.getNomeVisitante() == nomeVisitante) {
+                throw DadoInvalidoException("O visitante ja possui uma visita ativa nesse dia e horario.");
+            }
+            if (animal != nullptr && v.getAnimal() != nullptr &&
+                v.getAnimal()->getCodigo() == animal->getCodigo()) {
+                throw DadoInvalidoException("Este animal ja possui uma visita ativa nesse dia e horario.");
+            }
+        }
+    }
+}
+
 //versao associada a animal
 std::string Abrigo::agendarVisita(int codigo, const std::string& nome, const std::string& data, const std::string& horario, int codigoAnimal){
     //verifica se codigo de visita repetiu 
@@ -89,7 +116,7 @@ std::string Abrigo::agendarVisita(int codigo, const std::string& nome, const std
     //so permite visitas associadas a animais disponiveis
     if(!animal->estaDisponivelParaAdocao())
         throw std::invalid_argument("Animal '" + animal->getNome() + "' nao disponivel para visita.");
-
+    validarSemConflitoVisita(visitas, nome, animal, data, horario);
     Visita v(codigo, nome, data, horario, animal);
     visitas.push_back(v);
     return v.getStatusTexto();
@@ -113,6 +140,8 @@ void Abrigo::realizarVisita(int codigo){
 
 void Abrigo::remarcarVisita(int codigo, const std::string& novaData, const std::string& novoHorario){
     int pos = buscarPosicaoVisita(codigo);
+    const Visita& atual = visitas[pos];
+    validarSemConflitoVisita(visitas, atual.getNomeVisitante(), atual.getAnimal(), novaData, novoHorario, codigo);
     visitas[pos].remarcar(novaData, novoHorario);
 }
 
