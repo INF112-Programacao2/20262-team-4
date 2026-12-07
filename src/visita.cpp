@@ -1,6 +1,8 @@
 #include "visita.hpp"
 #include <stdexcept>
 
+//funcao auxiliar
+//valida uma data no formato padrao, incluindo ano bissexto
 static bool dataValida(const std::string& d){
     //checa o formato (dd/mm/aaaa)
     if(d.size() != 10 || d[2] != '/' || d[5] != '/')
@@ -35,6 +37,8 @@ static bool dataValida(const std::string& d){
     return dia <= maximo;
 }
 
+//funcao auxiliar
+//valida um horario no formato padrao
 static bool horarioValido(const std::string& h){
     //checa formato (hh:mm)
     if(h.size() != 5 || h[2] != ':') 
@@ -52,7 +56,7 @@ static bool horarioValido(const std::string& h){
     return hora <= 23 && minuto <= 59;
 }
 
-
+//contrutor de nova visita
 Visita::Visita(int Codigo, const std::string& nomeVisitante, const std::string& DataVisita, const std::string& HorarioVisita, Animal* animal): 
 _codigo(Codigo), 
 _nomeVisitante(nomeVisitante), 
@@ -75,6 +79,7 @@ _animal(animal)
     }
 }
 
+//construtor para visita ja existente(lida de arquivo)
 Visita::Visita(int Codigo, const std::string& nomeVisitante, const std::string& DataVisita, const std::string& HorarioVisita, StatusVisita statusInicial, Animal* animal): 
 _codigo(Codigo), 
 _nomeVisitante(nomeVisitante), 
@@ -97,6 +102,7 @@ _animal(animal)
     }
 }
 
+//AGENDADA -> CONFIRMADA
 void Visita::confirmarAgendamento(){
     if(_status == StatusVisita::REALIZADA){
         throw std::invalid_argument("Nao e possivel confirmar uma visita ja realizada.");
@@ -110,6 +116,7 @@ void Visita::confirmarAgendamento(){
     _status = StatusVisita::CONFIRMADA;
 }
 
+//AGENDADA/CONFIRMADA -> CANCELADA
 void Visita::cancelarVisita(){
     if(_status == StatusVisita::REALIZADA){
         throw std::invalid_argument("Nao e possivel cancelar uma visita ja realizada.");
@@ -120,6 +127,7 @@ void Visita::cancelarVisita(){
     _status = StatusVisita::CANCELADA;
 }
 
+//AGENDADA/CONFIRMADA -> REALIXADA
 void Visita::marcarComoRealizada(){
     if(_status == StatusVisita::CANCELADA){
         throw std::invalid_argument("Nao e possivel marcar como realizada uma visita cancelada.");
@@ -194,6 +202,7 @@ StatusVisita Visita::getStatus() const {
     return _status;
 }
 
+//converte o enum para texto, usado em relatorios e mensagens
 std::string Visita::getStatusTexto() const{
     switch (_status) {
         case StatusVisita::AGENDADA:   return "Agendada";

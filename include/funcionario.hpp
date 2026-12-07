@@ -17,9 +17,9 @@ public:
 
     //Métodos
     void cadastrarGato(Abrigo& abrigo, int codigo, std::string nome, std::string raca,
-                       int idade, std::string porte, std::string caracteristica, std::string status);
+                       int idade, std::string porte, std::string genero, std::string caracteristica, std::string status);
     void cadastrarCao(Abrigo& abrigo, int codigo, std::string nome, std::string raca,
-                      int idade, std::string porte, std::string caracteristica, std::string status, bool adestrado);
+                      int idade, std::string porte, std::string genero, std::string caracteristica, std::string status, bool adestrado);
     void mudarStatusAnimal(Abrigo& abrigo, int codigoAnimal, std::string novoStatus);
     void gerarRelatorioDoacoes() const;
     void registrarAtendimentoMedico(const Abrigo& abrigo, int codigoAnimal, std::string descricao, std::string data);

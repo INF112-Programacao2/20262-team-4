@@ -16,6 +16,8 @@
 #include "relatorioDoacoes.hpp"
 #include "relatorioRegistrosMedicos.hpp"
 
+//funcao auxiliar
+//le o arquivo de historico medico e escreve na saida apenas registros do animal pedido
 static void escreverRegistrosMedicos(std::ostream& saida, int codigoAnimal){
     std::ifstream arquivo("Historico_Registro_Medico.txt");
     if(!arquivo.is_open()){
@@ -23,7 +25,7 @@ static void escreverRegistrosMedicos(std::ostream& saida, int codigoAnimal){
     }
     std::string palavra, dataLida, tratamento;
     int codigoRegistro, codigoAnimalLido;
-    bool encontrou = false;
+    bool encontrou = false; //indica se achou pelo menos um registro do animal
 
     while(arquivo >> palavra){
         if(palavra == "CODIGO:"){
@@ -34,6 +36,7 @@ static void escreverRegistrosMedicos(std::ostream& saida, int codigoAnimal){
             arquivo >> palavra;                 // "DESCRICAO:"
             std::getline(arquivo, tratamento);
 
+            //so imprime se o registro for do animal pedido
             if(codigoAnimalLido == codigoAnimal){
                 encontrou = true;
                 saida << "\nCODIGO: " << std::setw(3) << std::setfill('0') << codigoRegistro << std::setfill(' ') << std::endl;
@@ -48,43 +51,47 @@ static void escreverRegistrosMedicos(std::ostream& saida, int codigoAnimal){
     }
 }
 
+//loop principal do modo headlees
+//le um comando por vez
 void Headless::executar(std::ifstream& entrada, std::ofstream& saida){
     std::string comando;
-    Abrigo abrigo;
+    Abrigo abrigo;              //dados de animais, visitas e adocoes
     std::vector<std::unique_ptr<Usuario>> usuarios;
     std::vector<std::unique_ptr<Funcionario>> funcionarios;
 
     saida << "=== MODO HEADLESS ===" << std::endl;
-
+    //le a primeira palavra de cada linha (comando)
     while(entrada >> comando){
         try{
             if(comando == "STATUS"){
                 saida << "OK: Sistema ativo." << std::endl;
             } 
+            
             //PARTE DE CADASTRO DE ANIMAIS:
             else if (comando == "CAD_GATO"){
-                std::string nome, raca, caracteristica, status, porte;
+                std::string nome, raca, caracteristica, status, porte, genero;
                 int idade, codigo;
-                if(!(entrada >> codigo >> idade >> porte >> std::quoted(status) >> raca >> caracteristica)){
+                if(!(entrada >> codigo >> idade >> porte >> genero >> std::quoted(status) >> raca >> caracteristica)){
                     throw std::invalid_argument("Dados invalidos para CAD_GATO");
                 }
-                entrada.ignore(1, ' ');
-                std::getline(entrada, nome);
+                entrada.ignore(1, ' ');         //descarta o espaco antes do nome
+                std::getline(entrada, nome);   //nome e o resto da linha
 
-                abrigo.cadastrarGato(codigo, nome, raca, idade, porte, caracteristica, status);
+                abrigo.cadastrarGato(codigo, nome, raca, idade, porte, genero, caracteristica, status);
                 saida << "OK: Gato codigo " << codigo << " (" << nome << ") cadastrado. " << std::endl;
             } 
             else if (comando == "CAD_CAO"){
-                std::string nome, raca, caracteristica, status, porte;
+                std::string nome, raca, caracteristica, status, porte, genero;
                 int idade, codigo, adestradoInt;
-                if(!(entrada >> codigo >> idade >> porte >> std::quoted(status) >> adestradoInt >> raca >> caracteristica)){
+                //adestrado vem como 0 ou 1 no arquivo
+                if(!(entrada >> codigo >> idade >> porte >> genero >> std::quoted(status) >> adestradoInt >> raca >> caracteristica)){
                     throw std::invalid_argument("Dados invalidos para CAD_CAO");
                 }
                 entrada.ignore(1, ' ');
                 std::getline(entrada, nome);
                 
-                bool adestrado(adestradoInt);
-                abrigo.cadastrarCao(codigo, nome, raca, idade, porte, caracteristica, status, adestrado);
+                bool adestrado(adestradoInt);   //converte (int) para (bool)
+                abrigo.cadastrarCao(codigo, nome, raca, idade, porte, genero, caracteristica, status, adestrado);
                 saida << "OK: Cao codigo " << codigo << " (" << nome << ") cadastrado. " << std::endl;
             } 
             else if(comando == "ANIMAL_STATUS"){
@@ -94,6 +101,7 @@ void Headless::executar(std::ifstream& entrada, std::ofstream& saida){
                     throw std::invalid_argument("Dados invalidos para ANIMAL_STATUS.");
                 }
                 abrigo.atualizarStatusAnimal(codigo, novoStatus);
+                //mostra o status ja gravado no animal
                 saida << "OK: Status do animal " << codigo << " atualizado para " << abrigo.getStatusAnimal(codigo) << std::endl;
             }
             else if(comando == "ANIMAL_DISPONIVEL"){
@@ -114,7 +122,7 @@ void Headless::executar(std::ifstream& entrada, std::ofstream& saida){
                     throw std::invalid_argument("Dados invalidos para ANIMAL_ADESTRADO.");
                 }
                 bool adestrado(adestradoInt);
-                abrigo.atualizarAdestramentoCao(codigo, adestrado);
+                abrigo.atualizarAdestramentoCao(codigo, adestrado);     //erro se o animal for gato
                 if(adestrado){
                     saida << "OK: Adestramento do cao " << codigo << " atualizado para 'adestrado'." << std::endl;
                 }
@@ -122,6 +130,7 @@ void Headless::executar(std::ifstream& entrada, std::ofstream& saida){
                     saida << "OK: Adestramento do cao " << codigo << " atualizado para 'nao adestrado'." << std::endl;
                 }
             }
+            
             //PARTE DE FUNCIONARIOS/USUARIOS:
             else if(comando == "CAD_USUARIO" || comando == "CAD_FUNC"){
                 int codigo;
@@ -131,6 +140,7 @@ void Headless::executar(std::ifstream& entrada, std::ofstream& saida){
                 }
                 entrada.ignore(1, ' ');
                 std::getline(entrada, nome);
+                //depois da leitura, decide qual tipo de objeto criar
                 if(comando == "CAD_USUARIO"){
                     usuarios.push_back(std::unique_ptr<Usuario>(new Usuario(codigo, nome, endereco, telefone)));
                     saida << "OK: Usuario " << codigo << " (" << nome << ") cadastrado." << std::endl;
@@ -140,6 +150,7 @@ void Headless::executar(std::ifstream& entrada, std::ofstream& saida){
                     saida << "OK: Funcionario " << codigo << " (" << nome << ") cadastrado." << std::endl;
                 }
             }
+            
             //PARTE DE REGISTRO MEDICO:
             else if(comando == "REG_MED"){
                 int codAnimal;
@@ -148,12 +159,12 @@ void Headless::executar(std::ifstream& entrada, std::ofstream& saida){
                     throw std::invalid_argument("Dados invalidos para REG_MED.");
                 }
                 entrada.ignore(1,' ');
-                std::getline(entrada, descricao);
+                std::getline(entrada, descricao);       //descricao = resto da linha
                     if(descricao.empty()){
                         throw std::invalid_argument("Descricao vazia para REG_MED.");
                     }
                     RegistroMedico reg(codAnimal, descricao, data);
-                    reg.salvarRegistroClinico();
+                    reg.salvarRegistroClinico();        //grava no arquivo de historico
                     saida << "OK: Registro medico salvo para animal " << codAnimal << std::endl;
             }
             else if(comando == "VER_MED"){
@@ -164,6 +175,7 @@ void Headless::executar(std::ifstream& entrada, std::ofstream& saida){
                 escreverRegistrosMedicos(saida, codAnimal);
                 saida << "OK: Consulta de registro medico concluida para " << codAnimal << std::endl;
             }
+            
             //PARTE DE DOACAO
             else if(comando == "DOACAO_MONETARIA"){
                 double valor;
@@ -174,7 +186,7 @@ void Headless::executar(std::ifstream& entrada, std::ofstream& saida){
                 if(valor <= 0 || data.empty()){
                     throw std::invalid_argument("Valor ou data invalidos.");
                 }
-                Doacao d(valor, data);
+                Doacao d(valor, data);      //construtor de doacao em dinheiro
                 d.RegistrarContribuicao();
                 saida << "OK: Doacao monetaria registrada(codigo " << d.getCodigoDoacao() << ")" << std::endl;
             }
@@ -185,11 +197,11 @@ void Headless::executar(std::ifstream& entrada, std::ofstream& saida){
                     throw std::invalid_argument("Dados invalidos para DOACAO_ITEM.");
                 }
                 entrada.ignore(1,' ');
-                std::getline(entrada,item);
+                std::getline(entrada,item); //nome do item = resto da linha
                 if(quantidade <=0 || data.empty() || item.empty()){
                     throw std::invalid_argument("Quantidade, data ou item invalidos.");
                 }
-                Doacao d(item, quantidade, data);
+                Doacao d(item, quantidade, data);   //construtor de doacao material
                 d.RegistrarContribuicao();
                 saida << "OK: Doacao material registrada (codigo " << d.getCodigoDoacao() << ")" << std::endl;
             }
@@ -208,9 +220,11 @@ void Headless::executar(std::ifstream& entrada, std::ofstream& saida){
                 saida << "OK: Recibo emitido para doacao codigo " << d.getCodigoDoacao() << std::endl;
             }
             else if(comando == "DOACAO_HIST"){
+                //objeto remporario: cria, gera o relatorio e descarta
                 RelatorioDoacoes().gerar(saida);
                 saida << "OK: Historico de doacoes exibido." << std::endl;
             }
+            
             //PARTE DE VISITA:
             else if(comando == "VISITA_AGENDAR"){
                 int codigo, codigoAnimal;
@@ -220,8 +234,9 @@ void Headless::executar(std::ifstream& entrada, std::ofstream& saida){
                     throw std::invalid_argument("Dados invalidos para VISITA_AGENDAR.");
                 }
                 entrada.ignore(1,' ');
-                std::getline(entrada,nome);
+                std::getline(entrada,nome);     //nome do visitante = resto da linha
                 
+                //retorna o status da visita criada("Agendada")
                 std::string statusTexto = abrigo.agendarVisita(codigo, nome, data, horario, codigoAnimal);
                 saida << "OK: Visita " << codigo <<" agendada( " << statusTexto << ")."<< std::endl;
             }
@@ -258,7 +273,9 @@ void Headless::executar(std::ifstream& entrada, std::ofstream& saida){
                abrigo.remarcarVisita(codigo, novaData, novoHorario);
                 saida << "OK: Visita " << codigo << " remarcada para " << novaData << " as " << novoHorario << "." << std::endl;  
             }
+            
             //PARTE DE RELATORIOS
+            //cada relatorio e um objeto temporario cujo gerar() escreve direto na saida
             else if(comando == "RELATORIO_ANIMAIS"){
                 RelatorioAnimais(abrigo).gerar(saida);
             }
@@ -337,17 +354,19 @@ void Headless::executar(std::ifstream& entrada, std::ofstream& saida){
             }
             // FIM DA PARTE DE ADOCAO
             
+            //nao reconheceu nenhum comando
             else {
                 std::string resto;
-                std::getline(entrada, resto);
+                std::getline(entrada, resto);   //descarta o resto da linha desconhecida
                 throw std::invalid_argument("Comando desconhecido: " + comando);
             }
         } catch(const std::exception& e){
             saida << "ERRO: " << e.what() << std::endl;
+            //se a leitura falhou
             if(entrada.fail()){
-                entrada.clear();
+                entrada.clear();        //limpa o estado de erro
                 std::string lixo;
-                std::getline(entrada, lixo);
+                std::getline(entrada, lixo);    //descarta o resto da linha
             }
         }
     }

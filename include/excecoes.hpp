@@ -33,6 +33,12 @@ class PorteInvalidoException : public AbrigoException {
         explicit PorteInvalidoException(const std::string &porte);
 };
 
+// genero que nao e macho ou femea
+class GeneroInvalidoException : public AbrigoException {
+    public:
+        explicit GeneroInvalidoException(const std::string &genero);
+};
+
 // operacao pedida para um animal que nao esta disponivel
 class AnimalIndisponivelException : public AbrigoException {
     public:

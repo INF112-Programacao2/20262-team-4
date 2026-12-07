@@ -6,7 +6,7 @@ RelatorioVisitas::RelatorioVisitas(const Abrigo& abrigo) : _abrigo(abrigo) {}
 
 void RelatorioVisitas::gerar(std::ofstream& out) const{
     const std::vector<Visita>& visitas = _abrigo.getVisitas();
-
+    //se nao tiver visitas
     if(visitas.empty()){
         out << "Nenhuma visita registrada." << std::endl;
         return;

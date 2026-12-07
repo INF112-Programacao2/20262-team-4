@@ -220,14 +220,15 @@ void Menu::opcoesFuncionario(Funcionario& f, int opcao) {
             std::string raca = lerTexto("Raca: ");
             int idade = lerInt("Idade: ");
             std::string porte = lerTexto("Porte (Pequeno, Medio ou Grande): ");
+            std::string genero = lerTexto("Genero (Macho ou Femea): ");
             std::string caracteristica = lerTexto("Caracteristica: ");
             std::string status = lerTexto("Status (Disponivel, Em tratamento, Em processo de adocao ou Adotado): ");
             if (tipo == 1) {
-                f.cadastrarGato(abrigo, cod, nome, raca, idade, porte, caracteristica, status);
+                f.cadastrarGato(abrigo, cod, nome, raca, idade, porte, genero, caracteristica, status);
                 std::cout << "Gato cadastrado." << std::endl;
             } else {
                 bool adestrado = lerInt("Adestrado? (1 = sim, 0 = nao): ") == 1;
-                f.cadastrarCao(abrigo, cod, nome, raca, idade, porte, caracteristica, status, adestrado);
+                f.cadastrarCao(abrigo, cod, nome, raca, idade, porte, genero, caracteristica, status, adestrado);
                 std::cout << "Cao cadastrado." << std::endl;
             }
             break;

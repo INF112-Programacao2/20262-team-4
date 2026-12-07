@@ -6,6 +6,7 @@
 //se nao acha, lanca excecao
 int Abrigo::buscarPosicaoAnimal(int codigo) const{
     for (int i = 0; i < (int)animais.size(); i++) {
+        //confere se o ponteiro nao e nulo antes de usar
         if (animais[i] != nullptr && animais[i]->getCodigo() == codigo) 
             return i;
     }
@@ -21,25 +22,28 @@ int Abrigo::buscarPosicaoVisita(int codigo) const{
 }
 
 //----Gestao de animais----
-void Abrigo::cadastrarGato(int codigo, const std::string& nome, const std::string& raca, int idade, const std::string& porte, const std::string& caracteristica, const std::string& status){
+void Abrigo::cadastrarGato(int codigo, const std::string& nome, const std::string& raca, int idade, const std::string& porte, const std::string& genero, const std::string& caracteristica, const std::string& status){
     //impedir de dois animais terem o mesmo codigo
     for (const auto& a : animais)
         if (a->getCodigo() == codigo)
             throw DadoInvalidoException("Ja existe um animal com o codigo " + std::to_string(codigo) + ".");
+    //nome obrigatorio
     if (nome.empty()) {
         throw std::invalid_argument("Nome vazio para CAD_GATO.");
     }
-    animais.push_back(std::make_unique<Gato>(codigo, nome, raca, idade, porte, caracteristica, status));
+    //guarda gato no vetor
+    animais.push_back(std::make_unique<Gato>(codigo, nome, raca, idade, porte, genero, caracteristica, status));
 }
 
-void Abrigo::cadastrarCao(int codigo, const std::string& nome, const std::string& raca, int idade, const std::string& porte, const std::string& caracteristica, const std::string& status, bool adestrado){
+void Abrigo::cadastrarCao(int codigo, const std::string& nome, const std::string& raca, int idade, const std::string& porte, const std::string& genero, const std::string& caracteristica, const std::string& status, bool adestrado){
+    //mesma validacao de codigo que 'gato'
     for (const auto& a : animais)
         if (a->getCodigo() == codigo)
             throw DadoInvalidoException("Ja existe um animal com o codigo " + std::to_string(codigo) + ".");
     if (nome.empty()) {
         throw std::invalid_argument("Nome vazio para CAD_CAO.");
     }
-    animais.push_back(std::make_unique<Cao>(codigo, nome, raca, idade, porte, caracteristica, status, adestrado));
+    animais.push_back(std::make_unique<Cao>(codigo, nome, raca, idade, porte, genero, caracteristica, status, adestrado));
 }
 
 //devolve o ponteiro do animal
@@ -82,6 +86,7 @@ std::string Abrigo::agendarVisita(int codigo, const std::string& nome, const std
         }
     }
     Animal* animal = getAnimal(codigoAnimal);   //lanca excecao se o animal nao existir
+    //so permite visitas associadas a animais disponiveis
     if(!animal->estaDisponivelParaAdocao())
         throw std::invalid_argument("Animal '" + animal->getNome() + "' nao disponivel para visita.");
 
@@ -95,11 +100,10 @@ std::string Abrigo::agendarVisita(int codigo, const std::string& nome, const std
     for (const Visita& v : visitas)
         if (v.getCodigo() == codigo) 
             throw std::invalid_argument("Ja existe uma visita com esse codigo.");
-    Visita v(codigo, nome, data, horario, nullptr);
+    Visita v(codigo, nome, data, horario, nullptr);     //nullptr = nao ha animal associado
     visitas.push_back(v);
     return v.getStatusTexto();
 }
-
 
 //funcoes para localizar visita e delegar para Visita
 void Abrigo::confirmarVisita(int codigo){
@@ -132,20 +136,20 @@ int Abrigo::buscarPosicaoAdocao(int codigo) const {
 //guarda uma copia da adocao ja registrada
 void Abrigo::registrarAdocao(const Adocao& adocao) {
     for (const Adocao& a : adocoes)
+    //nao deixa registrar duas adocoes com mesmo codigo
         if (a.getCodigo() == adocao.getCodigo()) throw DadoInvalidoException("Ja existe uma adocao com esse codigo.");
     adocoes.push_back(adocao);
 }
 
 void Abrigo::solicitarAdocao(int codigo, Usuario* usuario, int codigoAnimal, const std::string& data) {
+    //valida codigo repetido
     for (const Adocao& a : adocoes)
         if (a.getCodigo() == codigo)
             throw DadoInvalidoException("Ja existe uma adocao com o codigo " + std::to_string(codigo) + ".");
     Animal* animal = getAnimal(codigoAnimal);
     Adocao nova(codigo);
     nova.registrarSolicitacao(usuario, animal, data);
-
     adocoes.push_back(nova);
-
 }
 
 //avaliar/cancelar altera a adocao guardada
@@ -158,9 +162,11 @@ Adocao& Abrigo::getAdocao(int codigo) {
 const std::vector<std::unique_ptr<Animal>>& Abrigo::getAnimais() const { 
     return animais; 
 }
+
 const std::vector<Visita>& Abrigo::getVisitas() const { 
     return visitas; 
 }
+
 const std::vector<Adocao>& Abrigo::getAdocoes() const { 
     return adocoes; 
 }

@@ -21,6 +21,10 @@ PorteInvalidoException::PorteInvalidoException(const std::string &porte)
     : AbrigoException("Porte invalido: '" + porte +
                       "'. Use: Pequeno, Medio ou Grande") {}
 
+GeneroInvalidoException::GeneroInvalidoException(const std::string &genero)
+    : AbrigoException("Genero invalido: '" + genero +
+                      "'. Use: Macho ou Femea") {}
+
 AnimalIndisponivelException::AnimalIndisponivelException(const std::string &nome)
     : AbrigoException("O animal '" + nome + "' nao esta disponivel para adocao") {}
 

@@ -13,12 +13,12 @@ void Funcionario::exibirMenu() {
 }
 
 void Funcionario::cadastrarGato(Abrigo& abrigo, int codigo, std::string nome, std::string raca,
-                                int idade, std::string porte, std::string caracteristica, std::string status) {
-    abrigo.cadastrarGato(codigo, nome, raca, idade, porte, caracteristica, status);
+                                int idade, std::string porte, std::string genero, std::string caracteristica, std::string status) {
+    abrigo.cadastrarGato(codigo, nome, raca, idade, porte, genero, caracteristica, status);
 }
 void Funcionario::cadastrarCao(Abrigo& abrigo, int codigo, std::string nome, std::string raca,
-                               int idade, std::string porte, std::string caracteristica, std::string status, bool adestrado) {
-    abrigo.cadastrarCao(codigo, nome, raca, idade, porte, caracteristica, status, adestrado);
+                               int idade, std::string porte, std::string genero, std::string caracteristica, std::string status, bool adestrado) {
+    abrigo.cadastrarCao(codigo, nome, raca, idade, porte, genero, caracteristica, status, adestrado);
 }
 
 void Funcionario::mudarStatusAnimal(Abrigo& abrigo, int codigoAnimal, std::string novoStatus) {

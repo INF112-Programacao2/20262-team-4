@@ -25,25 +25,25 @@ private:
 public:
     Abrigo() = default;
 
-   // Gestão de Animais
-    void cadastrarGato(int codigo, const std::string& nome, const std::string& raca, int idade, const std::string& porte, const std::string& caracteristica, const std::string& status);
+    // Gestão de Animais
+    void cadastrarGato(int codigo, const std::string& nome, const std::string& raca, int idade, const std::string& porte, const std::string& genero, const std::string& caracteristica, const std::string& status);
 
-    void cadastrarCao(int codigo, const std::string& nome, const std::string& raca, int idade, const std::string& porte, const std::string& caracteristica, const std::string& status, bool adestrado);
+    void cadastrarCao(int codigo, const std::string& nome, const std::string& raca, int idade, const std::string& porte, const std::string& genero, const std::string& caracteristica, const std::string& status, bool adestrado);
 
     void atualizarStatusAnimal(int codigo, const std::string& novoStatus);
     bool estaDisponivelParaAdocao(int codigo) const;
     void atualizarAdestramentoCao(int codigo, bool adestrado);
     std::string getStatusAnimal(int codigo) const;
     Animal* getAnimal(int codigo) const;
-    int proximoCodigoAnimal() const;
 
     // Gestão de Visitas
     //visita associada a um animal:
     std::string agendarVisita(int codigo, const std::string& nome,const std::string& data, const std::string& horario, int codigoAnimal);
+
     //visita geral(sem animal):
     std::string agendarVisita(int codigo, const std::string& nome, const std::string& data, const std::string& horario);
-    int proximoCodigoVisita() const;
 
+    //localizar visita pelo codigo e atualizar status
     void confirmarVisita(int codigo);
     void cancelarVisita(int codigo);
     void realizarVisita(int codigo);
@@ -53,8 +53,8 @@ public:
     void registrarAdocao(const Adocao& adocao);
     void solicitarAdocao(int codigo, Usuario* usuario, int codigoAnimal, const std::string& data);
     Adocao& getAdocao(int codigo);
-    int proximoCodigoAdocao() const;
 
+    //getter para listagens
     const std::vector<std::unique_ptr<Animal>>& getAnimais() const;
     const std::vector<Visita>& getVisitas() const;
     const std::vector<Adocao>& getAdocoes() const;
