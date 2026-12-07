@@ -95,16 +95,6 @@ std::string Abrigo::agendarVisita(int codigo, const std::string& nome, const std
     return v.getStatusTexto();
 }
 
-//versao sem animal(visita geral)
-std::string Abrigo::agendarVisita(int codigo, const std::string& nome, const std::string& data, const std::string& horario){
-    for (const Visita& v : visitas)
-        if (v.getCodigo() == codigo) 
-            throw std::invalid_argument("Ja existe uma visita com esse codigo.");
-    Visita v(codigo, nome, data, horario, nullptr);     //nullptr = nao ha animal associado
-    visitas.push_back(v);
-    return v.getStatusTexto();
-}
-
 //funcoes para localizar visita e delegar para Visita
 void Abrigo::confirmarVisita(int codigo){
     int pos = buscarPosicaoVisita(codigo);

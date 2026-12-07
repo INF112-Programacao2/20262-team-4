@@ -77,6 +77,9 @@ _animal(animal)
     if(!horarioValido(_horarioVisita)){
         throw std::invalid_argument("Horario invalido.");
     }
+    if(_animal == nullptr){
+        throw std::invalid_argument("Animal e obrigatorio para visita");
+    }
 }
 
 //construtor para visita ja existente(lida de arquivo)
@@ -99,6 +102,9 @@ _animal(animal)
     }
     if(!horarioValido(_horarioVisita)){
         throw std::invalid_argument("Horario invalido.");
+    }
+    if(_animal == nullptr){
+        throw std::invalid_argument("Animal e obrigatorio para visita");
     }
 }
 

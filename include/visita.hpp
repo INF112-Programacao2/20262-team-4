@@ -20,10 +20,10 @@ private:
     Animal* _animal;                  //aponta para Animal, nullptr se for uma visita geral
 public:
     //construtor para NOVAS VISITAS criadas no sistema:
-    Visita(int codigo, const std::string& nomeVisitante,const std::string& dataVisita, const std::string& horarioVisita, Animal* animal = nullptr);
+    Visita(int codigo, const std::string& nomeVisitante,const std::string& dataVisita, const std::string& horarioVisita, Animal* animal);
 
     //construtor para carregar visitas ja existentes(via arquivo .txt)
-    Visita(int codigo, const std::string& nomeVisitante, const std::string& dataVisita, const std::string& horarioVisita, StatusVisita statusInicial, Animal* animal = nullptr);
+    Visita(int codigo, const std::string& nomeVisitante, const std::string& dataVisita, const std::string& horarioVisita, StatusVisita statusInicial, Animal* animal);
     
     //transicoes de estado
     void confirmarAgendamento();

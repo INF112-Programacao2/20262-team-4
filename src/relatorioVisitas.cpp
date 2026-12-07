@@ -24,10 +24,6 @@ void RelatorioVisitas::gerar(std::ofstream& out) const{
         if(visitas[i].getAnimal() != nullptr){
             out << "ANIMAL: " << visitas[i].getAnimal()->getNome() << std::endl;
         } 
-        //se for uma visita geral:
-        else {
-            out << "TIPO: (visita geral)" << std::endl;
-        }
     }
     out << "\nTotal de visitas: " << visitas.size() << std::endl;
 }

@@ -40,9 +40,6 @@ public:
     //visita associada a um animal:
     std::string agendarVisita(int codigo, const std::string& nome,const std::string& data, const std::string& horario, int codigoAnimal);
 
-    //visita geral(sem animal):
-    std::string agendarVisita(int codigo, const std::string& nome, const std::string& data, const std::string& horario);
-
     //localizar visita pelo codigo e atualizar status
     void confirmarVisita(int codigo);
     void cancelarVisita(int codigo);
