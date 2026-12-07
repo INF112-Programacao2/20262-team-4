@@ -29,8 +29,8 @@ public:
     void cancelarVisita(Abrigo& abrigo, int codigoVisita);
     int fazerDoacao(double valor, std::string data);
     int fazerDoacaoMaterial(std::string item, int quantidade, std::string data);
-    void solicitarAdocao(Adocao& adocao, const Abrigo& abrigo, int codigoAnimal, std::string data);
-    void consultarSolicitacoes(const std::vector<Adocao>& adocoes) const;
+    void solicitarAdocao(Abrigo& abrigo, int codigoAdocao, int codigoAnimal, std::string data);
+    void consultarSolicitacoes(const Abrigo& abrigo) const;
     void cancelarSolicitacao(Adocao& adocao);
 };
 

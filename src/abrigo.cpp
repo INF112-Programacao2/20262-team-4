@@ -152,14 +152,8 @@ int Abrigo::buscarPosicaoAdocao(int codigo) const {
     throw RegistroNaoEncontradoException("Adocao", codigo);
 }
 
-//guarda uma copia da adocao ja registrada
-void Abrigo::registrarAdocao(const Adocao& adocao) {
-    for (const Adocao& a : adocoes)
-    //nao deixa registrar duas adocoes com mesmo codigo
-        if (a.getCodigo() == adocao.getCodigo()) throw DadoInvalidoException("Ja existe uma adocao com esse codigo.");
-    adocoes.push_back(adocao);
-}
-
+//cria a adocao, registra a solicitacao e so entao guarda no vetor
+//se qualquer validacao falhar, nada e guardado
 void Abrigo::solicitarAdocao(int codigo, Usuario* usuario, int codigoAnimal, const std::string& data) {
     //valida codigo repetido
     for (const Adocao& a : adocoes)

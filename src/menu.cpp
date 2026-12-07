@@ -50,8 +50,54 @@ static std::string lerTexto(const std::string& pergunta) {
     std::getline(std::cin, s);
     return s;
 }
+// leitura de dados ja fixos 
+static std::string lerPorte() {
+    while (true) {
+        int opcao = lerInt("Porte (1 = Pequeno, 2 = Medio, 3 = Grande): ");
 
-//login do usuario: entra se o codigo ja existe, senao faz o cadastro
+        switch (opcao) {
+            case 1: return "Pequeno";
+            case 2: return "Medio";
+            case 3: return "Grande";
+            default:
+                std::cout << "Opcao invalida. Escolha 1, 2 ou 3." << std::endl;
+        }
+    }
+}
+
+static std::string lerGenero() {
+    while (true) {
+        int opcao = lerInt("Genero (1 = Macho, 2 = Femea): ");
+
+        switch (opcao) {
+            case 1: return "Macho";
+            case 2: return "Femea";
+            default:
+                std::cout << "Opcao invalida. Escolha 1 ou 2." << std::endl;
+        }
+    }
+}
+
+static std::string lerStatus() {
+    while (true) {
+        int opcao = lerInt(
+            "Status (1 = Disponivel, 2 = Em tratamento, "
+            "3 = Em processo de adocao, 4 = Adotado): "
+        );
+
+        switch (opcao) {
+            case 1: return "Disponivel";
+            case 2: return "Em tratamento";
+            case 3: return "Em processo de adocao";
+            case 4: return "Adotado";
+            default:
+                std::cout << "Opcao invalida. Escolha de 1 a 4." << std::endl;
+        }
+    }
+}
+
+//login do usuario
+//entra se o codigo ja existe, senao faz o cadastro
 static Usuario* entrarComoUsuario(std::vector<std::unique_ptr<Usuario>>& lista) {
     int codigo = lerInt("Seu codigo de usuario: ");
     //procura um usuario ja cadastrado com esse codigo
@@ -145,14 +191,6 @@ void Menu::listarAnimais() const {
     }
 }
 
-//procura a adocao pelo codigo
-Adocao& Menu::buscarAdocao(int codigo) {
-    for (Adocao& a : adocoes) {
-        if (a.getCodigo() == codigo) return a;
-    }
-    throw RegistroNaoEncontradoException("Adocao", codigo);
-}
-
 //submenu de relatorios do funcionario
 void Menu::menuRelatorios() const {
     while (true) {
@@ -217,7 +255,7 @@ void Menu::menuRelatorios() const {
 void Menu::opcoesUsuario(Usuario& u, int opcao) {
     switch (opcao) {
         case 1:
-            u.buscarAnimal(abrigo, lerTexto("Buscar: "));
+            u.buscarAnimal(abrigo, lerTexto("Buscar (digite nome, raca ou especie): "));
             break;
         case 2:
             u.adicionarFavorito(abrigo, lerInt("Codigo do animal: "));
@@ -264,23 +302,18 @@ void Menu::opcoesUsuario(Usuario& u, int opcao) {
         case 8: {
             int codAnimal = lerInt("Codigo do animal: ");
             std::string data = lerTexto("Data (dd/mm/aaaa): ");
-            //cria a adocao ja na lista e registra a solicitacao nela
-            adocoes.emplace_back(proximaAdocao);
-            try {
-                u.solicitarAdocao(adocoes.back(), abrigo, codAnimal, data);
-            } catch (...) {
-                //se a solicitacao falhou, remove a adocao 
-                adocoes.pop_back();
-                throw;
-            }
+            //o Abrigo cria e guarda a adocao
+            //se a solicitacao falhar, nada e guardado
+            u.solicitarAdocao(abrigo, proximaAdocao, codAnimal, data);
+            //so incrementa se a solicitacao deu certo
             proximaAdocao++;
             break;
         }
         case 9:
-            u.consultarSolicitacoes(adocoes);
+            u.consultarSolicitacoes(abrigo);
             break;
         case 10:
-            u.cancelarSolicitacao(buscarAdocao(lerInt("Codigo da solicitacao: ")));
+            u.cancelarSolicitacao(abrigo.getAdocao(lerInt("Codigo da solicitacao: ")));
             break;
         case 11:
             listarAnimais();
@@ -304,10 +337,10 @@ void Menu::opcoesFuncionario(Funcionario& f, int opcao) {
             std::string nome = lerTexto("Nome: ");
             std::string raca = lerTexto("Raca: ");
             int idade = lerInt("Idade: ");
-            std::string porte = lerTexto("Porte (Pequeno, Medio ou Grande): ");
-            std::string genero = lerTexto("Genero (Macho ou Femea): ");
+            std::string porte = lerPorte();
+            std::string genero = lerGenero();
             std::string caracteristica = lerTexto("Caracteristica: ");
-            std::string status = lerTexto("Status (Disponivel, Em tratamento, Em processo de adocao ou Adotado): ");
+            std::string status = lerStatus();
             if (tipo == 1) {
                 f.cadastrarGato(abrigo, cod, nome, raca, idade, porte, genero, caracteristica, status);
                 std::cout << "Gato cadastrado." << std::endl;
@@ -321,10 +354,11 @@ void Menu::opcoesFuncionario(Funcionario& f, int opcao) {
         }
         case 2: {
             int cod = lerInt("Codigo do animal: ");
-            std::string status = lerTexto("Novo status: ");
+            std::string status = lerStatus();
             f.mudarStatusAnimal(abrigo, cod, status);
-            //mostra o status ja padronizado e gravado no animal
-            std::cout << "Status atualizado para " << abrigo.getStatusAnimal(cod) << "." << std::endl;
+
+            std::cout << "Status atualizado para "
+                    << abrigo.getStatusAnimal(cod) << "." << std::endl;
             break;
         }
         case 3: {
@@ -340,7 +374,7 @@ void Menu::opcoesFuncionario(Funcionario& f, int opcao) {
         case 5: {
             //primeiro lista as solicitacoes pendentes para o funcionario escolher uma
             bool temPendente = false;
-            for (const Adocao& a : adocoes) {
+            for (const Adocao& a : abrigo.getAdocoes()) {
                 if (a.getStatus() == "Pendente") {
                     temPendente = true;
                     std::cout << "Solicitacao " << a.getCodigo()
@@ -354,7 +388,7 @@ void Menu::opcoesFuncionario(Funcionario& f, int opcao) {
                 break;
             }
             //depois le a solicitacao escolhida e a decisao
-            Adocao& adocao = buscarAdocao(lerInt("Codigo da solicitacao: "));
+            Adocao& adocao = abrigo.getAdocao(lerInt("Codigo da solicitacao: "));
             bool aprovado = lerInt("Aprovar? (1 = sim, 0 = nao): ") == 1;
             std::string data = lerTexto("Data (dd/mm/aaaa): ");
             std::string justificativa = lerTexto("Justificativa: ");

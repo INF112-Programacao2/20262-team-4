@@ -101,16 +101,16 @@ int Usuario::fazerDoacaoMaterial(std::string item, int quantidade, std::string d
     return d.getCodigoDoacao();
 }
 
-void Usuario::solicitarAdocao(Adocao& adocao, const Abrigo& abrigo, int codigoAnimal, std::string data) {
-    Animal* animal = abrigo.getAnimal(codigoAnimal);
-    adocao.registrarSolicitacao(this, animal, data);
-    std::cout << "Solicitacao de adocao #" << adocao.getCodigo() << " registrada!\n";
+// a adocao e criada e guardada pelo proprio Abrigo
+void Usuario::solicitarAdocao(Abrigo& abrigo, int codigoAdocao, int codigoAnimal, std::string data) {
+    abrigo.solicitarAdocao(codigoAdocao, this, codigoAnimal, data);
+    std::cout << "Solicitacao de adocao #" << codigoAdocao << " registrada!\n";
 }
 
-void Usuario::consultarSolicitacoes(const std::vector<Adocao>& adocoes) const {
+void Usuario::consultarSolicitacoes(const Abrigo& abrigo) const {
     bool encontrou = false;
     std::cout << "\n--- Solicitacoes de Adocao de " << nome << " ---\n";
-    for (const Adocao& ad : adocoes) {
+    for (const Adocao& ad : abrigo.getAdocoes()) {
         if (ad.getSolicitante() != nullptr && ad.getSolicitante()->getCodigo() == this->codigo) {
             std::cout << "Adocao #" << ad.getCodigo()
                       << " | Animal: " << ad.getAnimal()->getNome()

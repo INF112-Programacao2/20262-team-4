@@ -14,7 +14,7 @@ class Abrigo{
 private:
     std::vector<std::unique_ptr<Animal>> animais;   //animais cadastrados
     std::vector<Visita> visitas;                    //visitas agendadas
-    std::vector<Adocao> adocoes;                    //solicitacoes de adocao
+    std::vector<Adocao> adocoes;                    //solicitacoes de adocao (unica fonte de verdade)
 
     //funcoes que retornam a posicao no vetor ou lancam excecao
     //servem de apoio para os metodos publicos
@@ -47,8 +47,9 @@ public:
     void remarcarVisita(int codigo, const std::string& novaData, const std::string& novoHorario);
 
     //Gestao de adocoes
-    void registrarAdocao(const Adocao& adocao);
+    //cria e registra a solicitacao (so guarda se a solicitacao for valida)
     void solicitarAdocao(int codigo, Usuario* usuario, int codigoAnimal, const std::string& data);
+    //devolve a adocao guardada (lanca excecao se nao existir)
     Adocao& getAdocao(int codigo);
 
     //getter para listagens

@@ -15,15 +15,13 @@ private:
     std::vector<std::unique_ptr<Usuario>> usuarios;
     std::vector<std::unique_ptr<Funcionario>> funcionarios;
 
-    Abrigo abrigo;                  // dados do sistema
-    std::vector<Adocao> adocoes;    // solicitacoes de adocao
+    Abrigo abrigo;                  // dados do sistema (animais, visitas e adocoes)
     int proximaVisita = 1;
     int proximaAdocao = 1;
 
     void rodarSessao(Pessoa& pessoa);
     void listarAnimais() const;
     void menuRelatorios() const;
-    Adocao& buscarAdocao(int codigo);
 
 public:
     Menu() = default;
