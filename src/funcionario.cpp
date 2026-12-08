@@ -20,8 +20,9 @@ void Funcionario::executarOpcao(int opcao, Menu& menu) {
 }
 
 void Funcionario::cadastrarGato(Abrigo& abrigo, int codigo, std::string nome, std::string raca,
-                                int idade, std::string porte, std::string genero, std::string caracteristica, std::string status) {
-    abrigo.cadastrarGato(codigo, nome, raca, idade, porte, genero, caracteristica, status);
+                                int idade, std::string porte, std::string genero, std::string caracteristica, std::string status,
+                                bool conviveComOutrosGatos) {
+    abrigo.cadastrarGato(codigo, nome, raca, idade, porte, genero, caracteristica, status, conviveComOutrosGatos);
 }
 void Funcionario::cadastrarCao(Abrigo& abrigo, int codigo, std::string nome, std::string raca,
                                int idade, std::string porte, std::string genero, std::string caracteristica, std::string status, bool adestrado) {

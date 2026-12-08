@@ -26,7 +26,7 @@ public:
     Abrigo() = default;
 
     // Gestão de Animais
-    void cadastrarGato(int codigo, const std::string& nome, const std::string& raca, int idade, const std::string& porte, const std::string& genero, const std::string& caracteristica, const std::string& status);
+    void cadastrarGato(int codigo, const std::string& nome, const std::string& raca, int idade, const std::string& porte, const std::string& genero, const std::string& caracteristica, const std::string& status, bool conviveComOutrosGatos = false);
 
     void cadastrarCao(int codigo, const std::string& nome, const std::string& raca, int idade, const std::string& porte, const std::string& genero, const std::string& caracteristica, const std::string& status, bool adestrado);
 

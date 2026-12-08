@@ -342,7 +342,8 @@ void Menu::opcoesFuncionario(Funcionario& f, int opcao) {
             std::string caracteristica = lerTexto("Caracteristica: ");
             std::string status = lerStatus();
             if (tipo == 1) {
-                f.cadastrarGato(abrigo, cod, nome, raca, idade, porte, genero, caracteristica, status);
+                bool convive = lerInt("Convive com outros gatos? (1 = sim, 0 = nao): ") == 1;
+                f.cadastrarGato(abrigo, cod, nome, raca, idade, porte, genero, caracteristica, status, convive);
                 std::cout << "Gato cadastrado." << std::endl;
             } else {
                 //so o cao tem o atributo adestrado
