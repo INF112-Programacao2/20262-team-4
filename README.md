@@ -88,9 +88,6 @@ classDiagram
         -string item
         -int quantidade
         -string data
-        +registrarContribuicao()
-        +emitirRecibo()
-        +visualizarHistorico()$
     }
     class Visita {
         -int codigo
@@ -118,17 +115,19 @@ classDiagram
         -int codigoRegistro
         -string descricaoTratamento
         -string data
-        +salvarRegistroClinico()
-        +exibirRegistro()$
     }
     class Abrigo {
         -vector~Animal~ animais
         -vector~Visita~ visitas
         -vector~Adocao~ adocoes
+        -vector~Doacao~ doacoes
+        -vector~RegistroMedico~ registrosMedicos
         +cadastrarGato()
         +cadastrarCao()
         +agendarVisita()
         +solicitarAdocao()
+        +registrarDoacao()
+        +registrarRegistroMedico()
     }
     class Relatorio {
         <<abstract>>
@@ -246,7 +245,7 @@ O arquivo de texto deve ter um comando por linha, com os valores (parâmetros) s
 `DOACAO_RECIBO valor data`  
 `DOACAO_HIST`  
 
-`REG_MED codAnimal data`  
+`REG_MED codAnimal data descricao`  
 `VER_MED codAnimal`  
 
 `RELATORIO_ANIMAIS`  
