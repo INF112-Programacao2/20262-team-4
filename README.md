@@ -77,6 +77,7 @@ classDiagram
         +estaDisponivelParaAdocao()
     }
     class Gato
+        -bool conviveComOutrosGatos
     class Cao {
         -bool adestrado
     }
