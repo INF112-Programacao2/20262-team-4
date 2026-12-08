@@ -223,15 +223,29 @@ Ou, depois de compilar:
 ### 📄 Formato do arquivo de entrada (headless)
 O arquivo de texto deve ter um comando por linha, com os valores (parâmetros) separados por espaço. Os campos de texto (nome, descrição, justificativa) vão por último.
 
+**Tipos dos valores**  
+
+`codigo`, `codAnimal`, `codigoAnimal`, `codUsuario`, `codFuncionario`, `codAdocao`: número inteiro  
+`idade`, `quantidade`: número inteiro  
+`adestradoInt`: `1` (adestrado) ou `0` (não adestrado)  
+`valor`: número decimal com ponto (ex.: `150.50`)  
+`data`, `novaData`: texto no formato `dd/mm/aaaa`  
+`horario`, `novoHorario`: texto no formato `hh:mm`  
+`genero`: uma palavra, `Macho` ou `Femea`  
+`porte`: uma palavra, `Pequeno`, `Medio` ou `Grande`  
+`raca`, `caracteristica`, `telefone`, `endereco`: uma palavra só, sem espaços  
+`status`, `novoStatus`: entre aspas, `"Disponivel"`, `"Em tratamento"`, `"Em processo de adocao"` ou `"Adotado"`  
+`nome`, `descricao`, `item`, `justificativa`: texto livre, sempre o último valor da linha  
+
 **Comandos disponíveis e seus respectivos parâmetros**
 
-`CAD_CAO codigo idade porte genero status adestradoInt raca caracteristica`  
-`CAD_GATO codigo idade porte genero status raca caracteristica`  
-`CAD_USUARIO codigo telefone endereco`  
-`CAD_FUNC codigo telefone endereco`  
+`CAD_CAO codigo idade porte genero "status" adestradoInt raca caracteristica nome`  
+`CAD_GATO codigo idade porte genero "status" raca caracteristica nome`  
+`CAD_USUARIO codigo telefone endereco nome`  
+`CAD_FUNC codigo telefone endereco nome`  
 
 `ANIMAL_DISPONIVEL codigo`  
-`ANIMAL_STATUS codigo novoStatus`  
+`ANIMAL_STATUS codigo "novoStatus"`  
 `ANIMAL_ADESTRADO codigo adestradoInt`  
 
 `VISITA_AGENDAR codigo data horario codigoAnimal nome`  
@@ -248,6 +262,7 @@ O arquivo de texto deve ter um comando por linha, com os valores (parâmetros) s
 `REG_MED codAnimal data descricao`  
 `VER_MED codAnimal`  
 
+`STATUS`  
 `RELATORIO_ANIMAIS`  
 `RELATORIO_VISITAS`  
 `RELATORIO_DOACOES`  
