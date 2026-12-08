@@ -1,10 +1,10 @@
 === MODO HEADLESS ===
-OK: Cao codigo 1 (Rex) cadastrado. 
-OK: Cao codigo 2 (Thor) cadastrado. 
-OK: Usuario 1 (Ana Silva) cadastrado.
-OK: Funcionario 1 (Carlos Souza) cadastrado.
+OK: Cao codigo 1 (Zuri) cadastrado. 
+OK: Gato codigo 2 (Mika) cadastrado. 
+OK: Usuario 1 (Ana Souza) cadastrado.
+OK: Funcionario 1 (Joao Silva) cadastrado.
 OK: Adocao 1 registrada (pendente).
-OK: Adocao 1 - status Pendente, animal Rex, solicitada em 05/12/2026
+OK: Adocao 1 - status Pendente, animal Zuri, solicitada em 05/12/2026
 Animal 1 nao esta disponivel para adocao.
 OK: Adocao 1 aprovada.
 ERRO: Nao e possivel aprovar uma adocao com status 'Aprovada'
@@ -13,7 +13,7 @@ OK: Adocao 2 recusada.
 OK: Animal 2 disponivel para adocao.
 OK: Adocao 3 registrada (pendente).
 OK: Adocao 3 cancelada.
-ERRO: O animal 'Rex' nao esta disponivel para adocao
+ERRO: O animal 'Zuri' nao esta disponivel para adocao
 ERRO: Usuario com codigo 9 nao encontrado
 ERRO: Ja existe uma adocao com o codigo 1.
 ERRO: Animal com codigo 99 nao encontrado
@@ -28,16 +28,18 @@ OK: Animal 2 disponivel para adocao.
 ========== ANIMAIS CADASTRADOS ==========
 
 CODIGO: 1
-NOME: Rex
+NOME: Zuri
 ESPECIE: Cao
+GENERO: Femea
 RACA: SRD
 IDADE: 3
 PORTE: Medio
 STATUS: Adotado
 
 CODIGO: 2
-NOME: Thor
-ESPECIE: Cao
+NOME: Mika
+ESPECIE: Gato
+GENERO: Femea
 RACA: SRD
 IDADE: 2
 PORTE: Pequeno

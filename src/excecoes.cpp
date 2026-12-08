@@ -34,5 +34,7 @@ RegistroNaoEncontradoException::RegistroNaoEncontradoException(const std::string
 LimiteFavoritosException::LimiteFavoritosException(int limite)
     : AbrigoException("Limite de " + std::to_string(limite) + " favoritos atingido") {}
 
+
+// a operacao nao é permitida no status atual da adocao, mas ela existe (diferente de StatusInvalido, que é para status que nao existem no animal)
 AdocaoOperacaoInvalidaException::AdocaoOperacaoInvalidaException(const std::string &operacao, const std::string &status)
     : AbrigoException("Nao e possivel " + operacao + " uma adocao com status '" + status + "'") {}

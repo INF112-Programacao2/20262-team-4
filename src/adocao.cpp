@@ -1,14 +1,17 @@
-#include <iostream>
 #include "adocao.hpp"
 #include "animal.hpp"
 #include "funcionario.hpp"
 #include "excecoes.hpp"
 #include <stdexcept>
 
+// cria adocao so com o codigo. Os demais atributos ainda não existem e sao preenchidos em outros metodos. 
+// ponteiros comecam com nullptr para nao guardar lixo de memoria. As strings já comecam vazias, entao nao é necessario atribuir um valor no construtor.
 Adocao::Adocao(int codigo) : _codigo(codigo), _status("Nao registrado"), _solicitante(nullptr), 
                             _avaliador(nullptr), _animal(nullptr) {}
 
 // guarda quem solicitou, qual animal, data da solicitacao e muda o status do processo de adocao para pendente
+// todas as validacoes vem antes de qualquer alteracoes: se alguma lancar excecao, a adocao
+// e o animal continuam como estavam antes
 void Adocao::registrarSolicitacao(Usuario* usuario, Animal* animal, std::string data){
     if(usuario==nullptr)
         throw std::invalid_argument("Usuario nao pode ser nulo.");
@@ -16,7 +19,7 @@ void Adocao::registrarSolicitacao(Usuario* usuario, Animal* animal, std::string 
         throw std::invalid_argument("Animal nao pode ser nulo.");
     if(data.empty())
         throw std::invalid_argument("Data da solicitacao nao pode ser vazia.");
-    if(_status!= "Nao registrado") // nao é possível registrar a solicitação de uma adocao com o status "_status"
+    if(_status!= "Nao registrado") // "nao é possível registrar a solicitação de uma adocao com o status 'Nao resgistrado'""
         throw AdocaoOperacaoInvalidaException("registrar a solicitacao de", _status); 
     if(!animal->estaDisponivelParaAdocao())
         throw AnimalIndisponivelException(animal->getNome());
@@ -35,9 +38,9 @@ void Adocao::aprovar(Funcionario* funcionario, std::string data, std::string jus
         throw std::invalid_argument("Funcionario nao pode ser nulo.");
     if(data.empty())
         throw std::invalid_argument("Data da avaliacao nao pode ser vazia.");
-    if(_status!= "Pendente")
+    if(_status!= "Pendente") // pendente so existe depois de registrarSolicitacao. So aprova adocoes pendentes.
         throw AdocaoOperacaoInvalidaException("aprovar", _status);
-    if(_animal->getStatus()!=Animal::EM_PROCESSO_ADOCAO) //não é possível adotar um animal que nao está em processo de adoção
+    if(_animal->getStatus()!=Animal::EM_PROCESSO_ADOCAO) // com a adocao Pendentente, o animal deve estar "Em processo de adocao" para a solicitacao ser aprovada
         throw AnimalIndisponivelException(_animal->getNome());
     
     _avaliador=funcionario;

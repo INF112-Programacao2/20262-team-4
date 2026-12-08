@@ -274,8 +274,9 @@ void Headless::executar(std::ifstream& entrada, std::ofstream& saida){
                 if(!(entrada >> codAdocao >> codUsuario >> codAnimal >> data)){
                     throw std::invalid_argument("Dados invalidos para SOLICITAR_ADOCAO.");
                 }
+                // arquivo txt manda o codigo do usuario e aqui esse codigo é convertido no objeto necessario para o metodo
                 Usuario* usuario = nullptr;
-                for(const std::unique_ptr<Usuario>& u : usuarios){
+                for(const std::unique_ptr<Usuario>& u : usuarios){ // const [...]& é obrigatorio aqui por que unique_ptr nao pode ser copiado, entao deve usar o objeto original
                     if(u->getCodigo() == codUsuario) usuario = u.get();
                 }
                 if(usuario == nullptr) throw RegistroNaoEncontradoException("Usuario", codUsuario);
@@ -290,6 +291,7 @@ void Headless::executar(std::ifstream& entrada, std::ofstream& saida){
                 if(!(entrada>> codAdocao >> codFuncionario >> data)){
                     throw std::invalid_argument("Dados invalidos para " + comando + ".");
                 }
+                // justificativa é obrigatoria, se deixar vazio a justificativa vira o comando seguinte
                 entrada.ignore(1, ' ');
                 std::getline(entrada, justificativa);
 
@@ -313,7 +315,7 @@ void Headless::executar(std::ifstream& entrada, std::ofstream& saida){
             else if(comando == "CANCELAR_ADOCAO"){
                 int codAdocao;
                 if(!(entrada >> codAdocao)){
-                    throw std::invalid_argument("Codigo invalido para ADOCAO_CANCELAR.");
+                    throw std::invalid_argument("Codigo invalido para CANCELAR_ADOCAO.");
                 }
                 abrigo.getAdocao(codAdocao).cancelarSolicitacao();
                 saida << "OK: Adocao " << codAdocao << " cancelada." <<std::endl;
