@@ -2,89 +2,25 @@
 #include "excecoes.hpp"
 #include <iostream>
 #include <stdexcept>
-#include <fstream>
-#include <string>
 #include <iomanip>
 
-int Doacao::codigo = 0;
-
-// Cria o arquivo de histórico caso ele ainda não exista
-void CriarHistorico(){
-    std::ofstream historico("Historico_Doacoes.txt", std::ios::app);
-
-    if(!historico.is_open())
-        throw std::runtime_error("Erro ao criar ou abrir historico de doacoes");
-
-    historico.close();
-}
-
-// Atualiza o código com base no maior código registrado no histórico
-void AtualizarCodigo(int &codigo){
-    // Garante que o arquivo de histórico exista
-    CriarHistorico();
-
-    std::ifstream historico("Historico_Doacoes.txt");
-
-    if(!historico.is_open())
-        throw std::runtime_error("Erro ao abrir historico de doacoes");
-
-    std::string palavra;
-    int codigoLido;
-
-    // Percorre as palavras do arquivo até encontrar "CODIGO:"
-    while(historico >> palavra){
-        if(palavra == "CODIGO:"){
-            // Lê o número que aparece depois de "CODIGO:"
-            historico >> codigoLido;
-
-            // Atualiza o código caso encontre um valor maior
-            if(codigoLido > codigo)
-                codigo = codigoLido;
-        }
-    }
-
-    // Fecha o arquivo
-    historico.close();
-}
-
-// Verifica se o arquivo de histórico está vazio
-bool HistoricoVazio() {
-    // Garante que o arquivo de histórico exista
-    CriarHistorico();
-
-    std::ifstream leitura("Historico_Doacoes.txt");
-
-    if (!leitura.is_open())
-        throw std::runtime_error("Erro ao abrir historico de doacoes");
-
-    // Posiciona o ponteiro de leitura no final do arquivo
-    leitura.seekg(0, std::ios::end);
-    
-    // Verifica se o arquivo não possui nenhum conteúdo
-    if (leitura.tellg() == 0) {
-        leitura.close();
-        return true;
-    }
-    leitura.close();
-
-    // Retorna false caso o arquivo possua algum conteúdo
-    return false;
-}
+int Doacao::codigo = 1;
 
 // Verifica se o valor da doação é válido
 void ValidarValor(double &valor){
     while(true){
-        try{
-            // Lança uma exceção se o valor for <= 0
-            if(valor <= 0)
-                throw DadoInvalidoException("Valor nao pode ser igual a 0 ou negativo");
+        std::cin >> valor;
 
+        if(std::cin.fail()){
+            std::cin.clear();
+            std::cin.ignore(1000, '\n');
+            std::cout << "Valor invalido. Digite novamente: ";
+        }
+        else if(valor <= 0){
+            std::cout << "O valor deve ser maior que zero. Digite novamente: ";
+        }
+        else{
             break;
-        // Captura a exceção, exibe a mensagem e solicita um novo valor
-        }catch(const DadoInvalidoException &e){
-            std::cout << e.what() << std::endl;
-            std::cout << "Digite outro valor: ";
-            std::cin >> valor;
         }
     }
 }
@@ -128,17 +64,18 @@ void ValidarItem(std::string &item){
 // Verifica se a quantidade de itens doados é válida
 void ValidarQuantidade(int &quantidade){
     while(true){
-        try{
-            // Lança uma exceção se a quantidade for <= 0
-            if(quantidade <= 0)
-                throw DadoInvalidoException("Quantidade nao pode ser igual a 0 ou negativo");
+        std::cin >> quantidade;
 
+        if(std::cin.fail()){
+            std::cin.clear();
+            std::cin.ignore(1000, '\n');
+            std::cout << "Quantidade invalida. Digite novamente: ";
+        }
+        else if(quantidade <= 0){
+            std::cout << "A quantidade deve ser maior que zero. Digite novamente: ";
+        }
+        else{
             break;
-        // Captura a exceção, exibe a mensagem e solicita uma nova quantidade
-        }catch(const DadoInvalidoException &e){
-            std::cout << e.what() << std::endl;
-            std::cout << "Digite outra quantidade: ";
-            std::cin >> quantidade;
         }
     }
 }
@@ -158,12 +95,8 @@ Doacao::Doacao(double valor, std::string data) {
 
     this->monetaria = true;
 
-    // Atualiza o código com base no histórico de doações
-    AtualizarCodigo(codigo);
-
-    // Gera o próximo código da doação
-    codigo++;
-    this->codigoDoacao = codigo;
+    // Atualiza o código
+    this->codigoDoacao = codigo++;
 }
 
 // Construtor para doações materiais
@@ -177,18 +110,13 @@ Doacao::Doacao(std::string item, int quantidade, std::string data) {
     this->item = item;
     this->quantidade = quantidade;
     this->data = data;
-
     // Inicializa o atributo que não será utilizado nesta doação
     this->valor = 0;
 
     this->monetaria = false;
 
-    // Atualiza o código com base no histórico de doações
-    AtualizarCodigo(codigo);
-
-    // Gera o próximo código da doação
-    codigo++;
-    this->codigoDoacao = codigo;
+    // Atualiza o código
+    this->codigoDoacao = codigo++;
 }
 
 // Destrutor da classe Doacao
@@ -214,117 +142,26 @@ int Doacao::getQuantidade() const {
     return quantidade;
 }
 
-// Registra uma nova doação no arquivo de histórico
-void Doacao::RegistrarContribuicao() const{
-    // Verifica se o arquivo de histórico está vazio
-    bool vazio = HistoricoVazio();
-
-    // Abre o arquivo de histórico para adicionar uma nova doação
-    std::ofstream historico("Historico_Doacoes.txt", std::ios::app);
-
-    if (!historico.is_open())
-        throw std::runtime_error("Erro ao abrir historico de doacoes");
-
-    // Adiciona o título caso o arquivo esteja vazio
-    if (vazio) {
-        historico << "========== HISTORICO DE DOACOES ==========" << std::endl;
-        historico << std::endl;
-    }
-
-    historico << "CODIGO: " << std::setw(3) << std::setfill('0') << codigoDoacao << std::endl;
-
-    // Registra as informações específicas de uma doação monetária
-    if(monetaria) {
-        historico << "TIPO: MONETARIA" << std::endl;
-        historico << "VALOR: " << valor << std::endl;
-    }else{        
-        // Registra as informações específicas de uma doação material
-        historico << "TIPO: MATERIAL" << std::endl;
-        historico << "ITEM: " << item << std::endl;
-        historico << "QUANTIDADE: " << quantidade << std::endl;
-    }
-
-    historico << "DATA: " << data << std::endl;
-    historico << std::endl;
-    
-    historico.close();
-
-    std::cout << "Doacao registrada com sucesso!" << std::endl;
-    
-}
-
 // Emite um recibo com as informações da doação
-void Doacao::EmitirRecibo() const {
-    std::ofstream recibo;
-    
-    // Cria um arquivo de recibo utilizando o código da doação no nome
-    recibo.open("Recibo_Doacao_" + std::to_string(codigoDoacao) + ".txt");
-
-    if(!recibo.is_open())
-            throw std::runtime_error("Erro ao criar o recibo de doacoes");
-
+void Doacao::EmitirRecibo(std::ostream& saida) const{
     // Escreve o cabeçalho do recibo
-    recibo << "------- RECIBO DA DOACAO -------\n";
-    recibo << "CODIGO: " << std::setw(3) << std::setfill('0') << codigoDoacao << std::endl;
+    saida <<  std::endl << "------- RECIBO DA DOACAO -------" << std::endl;
+    saida << "CODIGO: " << std::setw(3) << std::setfill('0') << codigoDoacao << std::setfill(' ') << std::endl;
 
     // Escreve as informações de acordo com o tipo da doação
-    if(monetaria) {
-        recibo << "TIPO: MONETARIA" << std::endl;
-        recibo << "VALOR: R$ " << valor << std::endl;
+    if(monetaria){
+        saida << "TIPO: MONETARIA" << std::endl;
+        saida << "VALOR: R$ " << valor << std::endl;
     }else{
-        recibo << "TIPO: MATERIAL" << std::endl;
-        recibo << "ITEM: " << item << std::endl;
-        recibo << "QUANTIDADE: " << quantidade << std::endl;
+        saida << "TIPO: MATERIAL" << std::endl;
+        saida << "ITEM: " << item << std::endl;
+        saida << "QUANTIDADE: " << quantidade << std::endl;
     }
 
-    recibo << "DATA: " << data << std::endl;
-    recibo << "--------------------------------\n";
-
-    recibo.close();
-
-    std::cout << "Recibo emitido com sucesso!" << std::endl;
+    saida << "DATA: " << data << std::endl;
+    saida << "--------------------------------" << std::endl;
 }
 
-// Exibe o histórico de doações e o total arrecadado
-void Doacao::VisualizarHistorico() {
-    if(HistoricoVazio()){
-        std::cout << "Nenhuma doacao registrada." << std::endl;
-        return;
-    }
-    std::ifstream historico("Historico_Doacoes.txt");
-
-    if (!historico.is_open())
-        throw std::runtime_error("Erro ao abrir historico de doacoes");
-
-    std::string linha;
-
-    // Lê e exibe cada linha do arquivo no terminal
-    while(std::getline(historico, linha)) {
-        std::cout << linha << std::endl;
-    }
-
-    historico.close();
-
-    // Abre novamente o arquivo para calcular o total arrecadado
-    std::ifstream leitura("Historico_Doacoes.txt");
-
-    if (!leitura.is_open())
-        throw std::runtime_error("Erro ao abrir historico de doacoes");
-
-    std::string palavra;
-    double valorLido;
-    double total = 0;
-
-    // Percorre o arquivo para localizar os valores das doações monetárias
-    while(leitura >> palavra) {
-        if(palavra == "VALOR:") {
-            leitura >> valorLido;
-            total += valorLido;
-        }
-    }
-
-    leitura.close();
-
-   // Exibe o total arrecadado, mesmo que não existam doações monetárias
-    std::cout << "\nTotal arrecadado em dinheiro: R$ " << total << std::endl;
+bool Doacao::isMonetaria() const{
+    return monetaria;
 }

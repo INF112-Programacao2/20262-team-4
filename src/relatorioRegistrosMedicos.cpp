@@ -1,29 +1,26 @@
 #include "relatorioRegistrosMedicos.hpp"
-#include <iostream>
-#include <fstream>
-#include <string>
-#include <stdexcept>
+#include <iomanip>
 
-// Gera o relatorio de todos os registros medicos
+RelatorioRegistrosMedicos::RelatorioRegistrosMedicos(const Abrigo& abrigo) : abrigo(abrigo){}
+
 void RelatorioRegistrosMedicos::gerar(std::ofstream& saida) const{
-    std::ifstream historico("Historico_Registro_Medico.txt");
+    const std::vector<RegistroMedico>& registros = abrigo.getRegistrosMedicos();
 
-    if(!historico.is_open())
-        throw std::runtime_error("Erro ao abrir historico de Registros Medicos");
-
-    std::string linha;
-    bool encontrou = false;
-
-    saida << "========== RELATORIO DE REGISTROS MEDICOS ==========" << std::endl;
-
-    // Le e escreve todos os registros medicos
-    while(std::getline(historico, linha)){
-        saida << linha << std::endl;
-        encontrou = true;
+    if(registros.empty()){
+        saida << "Nenhum registro medico encontrado." << std::endl;
+        return;
     }
 
-    historico.close();
+    saida << "========== REGISTROS MEDICOS ==========" << std::endl;
 
-    if(!encontrou)
-        saida << "Nenhum registro medico encontrado." << std::endl;
+    for(const RegistroMedico& registro : registros){
+        saida << "\nCODIGO: " << std::setw(3) << std::setfill('0') << registro.getCodigoRegistro()
+              << std::setfill(' ') << std::endl;
+        saida << "CODIGO ANIMAL: " << registro.getCodigoAnimal() << std::endl;
+        saida << "DATA: " << registro.getData() << std::endl;
+        saida << "DESCRICAO: " << registro.getDescricaoTratamento() << std::endl;
+    }
+
+    saida << "\nTotal de registros medicos: " << registros.size() << std::endl;
 }
+

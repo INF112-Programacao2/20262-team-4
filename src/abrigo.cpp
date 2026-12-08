@@ -183,3 +183,31 @@ const std::vector<Visita>& Abrigo::getVisitas() const {
 const std::vector<Adocao>& Abrigo::getAdocoes() const { 
     return adocoes; 
 }
+
+//----Gestao de doacoes e registros medicos----
+void Abrigo::registrarDoacao(const Doacao& doacao){
+    for(const Doacao& d : doacoes){
+        if(d.getCodigoDoacao() == doacao.getCodigoDoacao())
+            throw DadoInvalidoException("Ja existe uma doacao com esse codigo.");
+    }
+    doacoes.push_back(doacao);
+}
+
+void Abrigo::registrarRegistroMedico(const RegistroMedico& registro){
+    // Garante que o registro esteja associado a um animal cadastrado.
+    getAnimal(registro.getCodigoAnimal());
+
+    for(const RegistroMedico& r : registrosMedicos){
+        if(r.getCodigoRegistro() == registro.getCodigoRegistro())
+            throw DadoInvalidoException("Ja existe um registro medico com esse codigo.");
+    }
+    registrosMedicos.push_back(registro);
+}
+
+const std::vector<Doacao>& Abrigo::getDoacoes() const{
+    return doacoes;
+}
+
+const std::vector<RegistroMedico>& Abrigo::getRegistrosMedicos() const{
+    return registrosMedicos;
+}

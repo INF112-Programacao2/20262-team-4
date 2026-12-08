@@ -8,6 +8,8 @@
 #include "gato.hpp"
 #include "visita.hpp"
 #include "adocao.hpp"
+#include "doacao.hpp"
+#include "registroMedico.hpp"
 
 //guarda e gerencia os dados do sistema (de animais, visitas e adocoes)
 class Abrigo{
@@ -15,6 +17,8 @@ private:
     std::vector<std::unique_ptr<Animal>> animais;   //animais cadastrados
     std::vector<Visita> visitas;                    //visitas agendadas
     std::vector<Adocao> adocoes;                    //solicitacoes de adocao (unica fonte de verdade)
+    std::vector<Doacao> doacoes;                    //doacoes feitas
+    std::vector<RegistroMedico> registrosMedicos;   //registros medicos cadastrados
 
     //funcoes que retornam a posicao no vetor ou lancam excecao
     //servem de apoio para os metodos publicos
@@ -52,10 +56,18 @@ public:
     //devolve a adocao guardada (lanca excecao se nao existir)
     Adocao& getAdocao(int codigo);
 
+    // Gestao de doacoes 
+    void registrarDoacao(const Doacao& doacao);
+
+    // Gestao de registros medicos
+    void registrarRegistroMedico(const RegistroMedico& registro);
+
     //getter para listagens
     const std::vector<std::unique_ptr<Animal>>& getAnimais() const;
     const std::vector<Visita>& getVisitas() const;
     const std::vector<Adocao>& getAdocoes() const;
+    const std::vector<Doacao>& getDoacoes() const;
+    const std::vector<RegistroMedico>& getRegistrosMedicos() const;
 };
 
 #endif

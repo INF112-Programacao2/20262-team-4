@@ -33,19 +33,35 @@ void Funcionario::mudarStatusAnimal(Abrigo& abrigo, int codigoAnimal, std::strin
     abrigo.atualizarStatusAnimal(codigoAnimal, novoStatus);
 }
 
-void Funcionario::gerarRelatorioDoacoes() const {
-    Doacao::VisualizarHistorico();
+void Funcionario::gerarRelatorioDoacoes(const Abrigo& abrigo) const {
+    const std::vector<Doacao>& doacoes = abrigo.getDoacoes();
+    double total = 0;
+    if(doacoes.empty()){
+        std::cout << "Nenhuma doacao registrada." << std::endl;
+        return;
+    }
+    for(const Doacao& doacao : doacoes){
+        std::cout << "Doacao #" << doacao.getCodigoDoacao() << " - " << doacao.getData();
+        if(doacao.isMonetaria()){
+            std::cout << " - R$ " << doacao.getValor();
+            total += doacao.getValor();
+        }else{
+            std::cout << " - " << doacao.getQuantidade() << " x " << doacao.getItem();
+        }
+        std::cout << std::endl;
+    }
+    std::cout << "Total arrecadado em dinheiro: R$ " << total << std::endl;
 }
 
-void Funcionario::registrarAtendimentoMedico(const Abrigo& abrigo, int codigoAnimal, std::string descricao, std::string data) {
-    if (descricao.empty() || data.empty()) {
-        throw DadoInvalidoException("Descricao e data sao obrigatorias para o registro medico.");
-    }
+
+void Funcionario::registrarAtendimentoMedico(Abrigo& abrigo, int codigoAnimal, std::string descricao, std::string data) {
     abrigo.getAnimal(codigoAnimal); // Garante que o animal existe no abrigo
 
     RegistroMedico reg(codigoAnimal, descricao, data);
-    reg.salvarRegistroClinico();
+    abrigo.registrarRegistroMedico(reg);
+    std::cout << "Registro medico cadastrado com sucesso!" << std::endl;
 }
+
 
 void Funcionario::consultarVisitasAgendadas(const Abrigo& abrigo) const {
     bool encontrou = false;

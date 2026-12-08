@@ -16,41 +16,6 @@
 #include "relatorioDoacoes.hpp"
 #include "relatorioRegistrosMedicos.hpp"
 
-//funcao auxiliar
-//le o arquivo de historico medico e escreve na saida apenas registros do animal pedido
-static void escreverRegistrosMedicos(std::ostream& saida, int codigoAnimal){
-    std::ifstream arquivo("Historico_Registro_Medico.txt");
-    if(!arquivo.is_open()){
-        throw std::runtime_error("Erro ao abrir historico de Registros Medicos");
-    }
-    std::string palavra, dataLida, tratamento;
-    int codigoRegistro, codigoAnimalLido;
-    bool encontrou = false; //indica se achou pelo menos um registro do animal
-
-    while(arquivo >> palavra){
-        if(palavra == "CODIGO:"){
-            arquivo >> codigoRegistro;
-            arquivo >> palavra >> palavra;      // "CODIGO" "ANIMAL:"
-            arquivo >> codigoAnimalLido;
-            arquivo >> palavra >> dataLida;     // "DATA:" e a data
-            arquivo >> palavra;                 // "DESCRICAO:"
-            std::getline(arquivo, tratamento);
-
-            //so imprime se o registro for do animal pedido
-            if(codigoAnimalLido == codigoAnimal){
-                encontrou = true;
-                saida << "\nCODIGO: " << std::setw(3) << std::setfill('0') << codigoRegistro << std::setfill(' ') << std::endl;
-                saida << "CODIGO ANIMAL: " << codigoAnimalLido << std::endl;
-                saida << "DATA: " << dataLida << std::endl;
-                saida << "DESCRICAO:" << tratamento << std::endl;
-            }
-        }
-    }
-    if(!encontrou){
-        saida << "Nenhum registro medico encontrado para este animal." << std::endl;
-    }
-}
-
 //loop principal do modo headlees
 //le um comando por vez
 void Headless::executar(std::ifstream& entrada, std::ofstream& saida){
@@ -163,16 +128,28 @@ void Headless::executar(std::ifstream& entrada, std::ofstream& saida){
                     if(descricao.empty()){
                         throw std::invalid_argument("Descricao vazia para REG_MED.");
                     }
+                    abrigo.getAnimal(codAnimal); // verifica se o animal existe
                     RegistroMedico reg(codAnimal, descricao, data);
-                    reg.salvarRegistroClinico();        //grava no arquivo de historico
-                    saida << "OK: Registro medico salvo para animal " << codAnimal << std::endl;
+                    abrigo.registrarRegistroMedico(reg);
+                    saida << "OK: Registro medico " << reg.getCodigoRegistro() << " cadastrado para animal " << codAnimal << std::endl;
             }
             else if(comando == "VER_MED"){
                 int codAnimal;
                 if(!(entrada >> codAnimal)){
                     throw std::invalid_argument("Codigo de animal invalido.");
                 }
-                escreverRegistrosMedicos(saida, codAnimal);
+                bool encontrou = false;
+                for(const RegistroMedico& registro : abrigo.getRegistrosMedicos()){
+                    if(registro.getCodigoAnimal() == codAnimal){
+                        encontrou = true;
+                        saida << "\nCODIGO: " << registro.getCodigoRegistro() << std::endl;
+                        saida << "CODIGO ANIMAL: " << registro.getCodigoAnimal() << std::endl;
+                        saida << "DATA: " << registro.getData() << std::endl;
+                        saida << "DESCRICAO: " << registro.getDescricaoTratamento() << std::endl;
+                    }
+                }
+                if(!encontrou)
+                    saida << "Nenhum registro medico encontrado para este animal." << std::endl;
                 saida << "OK: Consulta de registro medico concluida para " << codAnimal << std::endl;
             }
             
@@ -186,8 +163,8 @@ void Headless::executar(std::ifstream& entrada, std::ofstream& saida){
                 if(valor <= 0 || data.empty()){
                     throw std::invalid_argument("Valor ou data invalidos.");
                 }
-                Doacao d(valor, data);      //construtor de doacao em dinheiro
-                d.RegistrarContribuicao();
+                Doacao d(valor, data);
+                abrigo.registrarDoacao(d);
                 saida << "OK: Doacao monetaria registrada(codigo " << d.getCodigoDoacao() << ")" << std::endl;
             }
             else if( comando == "DOACAO_ITEM"){
@@ -197,12 +174,12 @@ void Headless::executar(std::ifstream& entrada, std::ofstream& saida){
                     throw std::invalid_argument("Dados invalidos para DOACAO_ITEM.");
                 }
                 entrada.ignore(1,' ');
-                std::getline(entrada,item); //nome do item = resto da linha
+                std::getline(entrada,item); // nome do item = resto da linha
                 if(quantidade <=0 || data.empty() || item.empty()){
                     throw std::invalid_argument("Quantidade, data ou item invalidos.");
                 }
-                Doacao d(item, quantidade, data);   //construtor de doacao material
-                d.RegistrarContribuicao();
+                Doacao d(item, quantidade, data);
+                abrigo.registrarDoacao(d);
                 saida << "OK: Doacao material registrada (codigo " << d.getCodigoDoacao() << ")" << std::endl;
             }
             else if( comando == "DOACAO_RECIBO"){
@@ -215,15 +192,15 @@ void Headless::executar(std::ifstream& entrada, std::ofstream& saida){
                     throw std::invalid_argument("Valor ou data invalidos.");
                 }
                 Doacao d(valor, data);
-                d.RegistrarContribuicao();
-                d.EmitirRecibo();
+                abrigo.registrarDoacao(d);
+                d.EmitirRecibo(saida);
                 saida << "OK: Recibo emitido para doacao codigo " << d.getCodigoDoacao() << std::endl;
             }
             else if(comando == "DOACAO_HIST"){
-                //objeto remporario: cria, gera o relatorio e descarta
-                RelatorioDoacoes().gerar(saida);
+                RelatorioDoacoes(abrigo).gerar(saida);
                 saida << "OK: Historico de doacoes exibido." << std::endl;
             }
+
             
             //PARTE DE VISITA:
             else if(comando == "VISITA_AGENDAR"){
@@ -283,10 +260,10 @@ void Headless::executar(std::ifstream& entrada, std::ofstream& saida){
                 RelatorioVisitas(abrigo).gerar(saida);
             }
             else if(comando == "RELATORIO_DOACOES"){
-                RelatorioDoacoes().gerar(saida);
+                RelatorioDoacoes(abrigo).gerar(saida);
             }
             else if(comando == "RELATORIO_REGISTROS_MEDICOS"){
-                RelatorioRegistrosMedicos().gerar(saida);
+                RelatorioRegistrosMedicos(abrigo).gerar(saida);
             }
 
             // PARTE DE ADOCAO

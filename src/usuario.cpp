@@ -83,22 +83,16 @@ void Usuario::cancelarVisita(Abrigo& abrigo, int codigoVisita) {
     abrigo.cancelarVisita(codigoVisita);
 }
 
-int Usuario::fazerDoacao(double valor, std::string data) {
-    if (valor <= 0.0 || data.empty()) {
-        throw DadoInvalidoException("Valor ou data invalidos para doacao.");
-    }
-    Doacao d(valor, data);
-    d.RegistrarContribuicao();
-    return d.getCodigoDoacao();
+int Usuario::fazerDoacao(Abrigo& abrigo, double valor, std::string data) {
+    Doacao doacao(valor, data);
+    abrigo.registrarDoacao(doacao);
+    return doacao.getCodigoDoacao();
 }
 
-int Usuario::fazerDoacaoMaterial(std::string item, int quantidade, std::string data) {
-    if (quantidade <= 0 || data.empty() || item.empty()) {
-        throw DadoInvalidoException("Quantidade, data ou item invalidos para doacao.");
-    }
-    Doacao d(item, quantidade, data);
-    d.RegistrarContribuicao();
-    return d.getCodigoDoacao();
+int Usuario::fazerDoacaoMaterial(Abrigo& abrigo, std::string item, int quantidade, std::string data) {
+    Doacao doacao(item, quantidade, data);
+    abrigo.registrarDoacao(doacao);
+    return doacao.getCodigoDoacao();
 }
 
 // a adocao e criada e guardada pelo proprio Abrigo

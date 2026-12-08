@@ -27,9 +27,8 @@ public:
     void consultarFavoritos(const Abrigo& abrigo) const;
     std::string agendarVisita(Abrigo& abrigo, int codigoVisita, std::string data, std::string horario, int codigoAnimal);
     void cancelarVisita(Abrigo& abrigo, int codigoVisita);
-    int fazerDoacao(double valor, std::string data);
-    int fazerDoacaoMaterial(std::string item, int quantidade, std::string data);
-    void solicitarAdocao(Abrigo& abrigo, int codigoAdocao, int codigoAnimal, std::string data);
+    int fazerDoacao(Abrigo& abrigo, double valor, std::string data);
+    int fazerDoacaoMaterial(Abrigo& abrigo, std::string item, int quantidade, std::string data);void solicitarAdocao(Abrigo& abrigo, int codigoAdocao, int codigoAnimal, std::string data);
     void consultarSolicitacoes(const Abrigo& abrigo) const;
     void cancelarSolicitacao(Adocao& adocao);
 };

@@ -1,6 +1,7 @@
 #ifndef DOACAO_HPP
 #define DOACAO_HPP
 #include <string>
+#include <iosfwd>
 
 class Doacao{
     private: 
@@ -25,12 +26,11 @@ class Doacao{
         std::string getItem() const;
         int getQuantidade() const;
         
-        // Registra a doação no arquivo de histórico 
-        void RegistrarContribuicao() const;
-        // Emite o recibo
-        void EmitirRecibo() const;
-        // Exibe o histórico de doações
-        static void VisualizarHistorico();
+        bool isMonetaria() const;
+
+        // Escreve o recibo na saida informada (tela ou arquivo headless)
+        void EmitirRecibo(std::ostream& saida) const;
+
 };
 
 #endif

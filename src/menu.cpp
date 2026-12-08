@@ -217,11 +217,11 @@ void Menu::menuRelatorios() const {
                 nomePadrao = "relatorio_visitas.txt";
                 break;
             case 3:
-                relatorio = std::make_unique<RelatorioDoacoes>();
+                relatorio = std::make_unique<RelatorioDoacoes>(abrigo);
                 nomePadrao = "relatorio_doacoes.txt";
                 break;
             case 4:
-                relatorio = std::make_unique<RelatorioRegistrosMedicos>();
+                relatorio = std::make_unique<RelatorioRegistrosMedicos>(abrigo);
                 nomePadrao = "relatorio_registros_medicos.txt";
                 break;
             default:
@@ -286,14 +286,18 @@ void Menu::opcoesUsuario(Usuario& u, int opcao) {
             if (tipo == 1) {
                 double valor = lerDouble("Valor (R$): ");
                 std::string data = lerTexto("Data (dd/mm/aaaa): ");
-                int cod = u.fazerDoacao(valor, data);
+                int cod = u.fazerDoacao(abrigo, valor, data);
                 std::cout << "Obrigado! Codigo da doacao: " << cod << std::endl;
+                if(lerInt("Deseja emitir o recibo? (1 = sim, 0 = nao): ") == 1)
+                    abrigo.getDoacoes().back().EmitirRecibo(std::cout);
             } else if (tipo == 2) {
                 std::string item = lerTexto("Item: ");
                 int quantidade = lerInt("Quantidade: ");
                 std::string data = lerTexto("Data (dd/mm/aaaa): ");
-                int cod = u.fazerDoacaoMaterial(item, quantidade, data);
+                int cod = u.fazerDoacaoMaterial(abrigo, item, quantidade, data);
                 std::cout << "Obrigado! Codigo da doacao: " << cod << std::endl;
+                if(lerInt("Deseja emitir o recibo? (1 = sim, 0 = nao): ") == 1)
+                    abrigo.getDoacoes().back().EmitirRecibo(std::cout);
             } else {
                 std::cout << "Tipo invalido." << std::endl;
             }
@@ -400,8 +404,22 @@ void Menu::opcoesFuncionario(Funcionario& f, int opcao) {
             listarAnimais();
             break;
         case 7:
-            RegistroMedico::exibirRegistro(lerInt("Codigo do animal: "));
-            break;
+            {
+                int codigoAnimal = lerInt("Codigo do animal: ");
+                bool encontrou = false;
+                for(const RegistroMedico& registro : abrigo.getRegistrosMedicos()){
+                    if(registro.getCodigoAnimal() == codigoAnimal){
+                        std::cout << "\nCODIGO: " << registro.getCodigoRegistro() << std::endl;
+                        std::cout << "CODIGO ANIMAL: " << registro.getCodigoAnimal() << std::endl;
+                        std::cout << "DATA: " << registro.getData() << std::endl;
+                        std::cout << "DESCRICAO: " << registro.getDescricaoTratamento() << std::endl;
+                        encontrou = true;
+                    }
+                }
+                if(!encontrou)
+                    std::cout << "Nenhum registro medico encontrado para este animal." << std::endl;
+            }
+        break;
         case 8:
             abrigo.confirmarVisita(lerInt("Codigo da visita: "));
             std::cout << "Visita confirmada." << std::endl;
