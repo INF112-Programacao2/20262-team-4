@@ -8,19 +8,15 @@ int Doacao::codigo = 1;
 
 // Verifica se o valor da doação é válido
 void ValidarValor(double &valor){
-    while(true){
+    while(valor <= 0){
+        std::cout << "O valor deve ser maior que zero. Digite novamente: ";
         std::cin >> valor;
 
         if(std::cin.fail()){
             std::cin.clear();
             std::cin.ignore(1000, '\n');
-            std::cout << "Valor invalido. Digite novamente: ";
-        }
-        else if(valor <= 0){
-            std::cout << "O valor deve ser maior que zero. Digite novamente: ";
-        }
-        else{
-            break;
+            valor = 0;
+            std::cout << "Valor invalido. ";
         }
     }
 }
@@ -63,19 +59,15 @@ void ValidarItem(std::string &item){
 
 // Verifica se a quantidade de itens doados é válida
 void ValidarQuantidade(int &quantidade){
-    while(true){
+    while(quantidade <= 0){
+        std::cout << "A quantidade deve ser maior que zero. Digite novamente: ";
         std::cin >> quantidade;
 
         if(std::cin.fail()){
             std::cin.clear();
             std::cin.ignore(1000, '\n');
-            std::cout << "Quantidade invalida. Digite novamente: ";
-        }
-        else if(quantidade <= 0){
-            std::cout << "A quantidade deve ser maior que zero. Digite novamente: ";
-        }
-        else{
-            break;
+            quantidade = 0;
+            std::cout << "Quantidade invalida. ";
         }
     }
 }
