@@ -77,6 +77,34 @@ static bool dataNoPassado(const std::string& d){
     return dia < diaHoje;      //hoje ainda e permitido
 }
 
+//funcoes auxiliares
+//verificam horario no passado(do dia atual)
+static bool horarioNoPassado(const std::string& h) {
+    int hora = std::stoi(h.substr(0, 2));
+    int minuto = std::stoi(h.substr(3, 2));
+
+    std::time_t agora = std::time(nullptr);
+    std::tm* atual = std::localtime(&agora);
+
+    int minutosAtual = atual->tm_hour * 60 + atual->tm_min;
+    int minutosAlvo = hora * 60 + minuto;
+
+    return minutosAlvo < minutosAtual;
+}
+
+static bool diaAtual(const std::string& d) {
+    int dia = std::stoi(d.substr(0, 2));
+    int mes = std::stoi(d.substr(3, 2));
+    int ano = std::stoi(d.substr(6, 4));
+
+    std::time_t agora = std::time(nullptr);
+    std::tm* atual = std::localtime(&agora);
+
+    return ano == (atual->tm_year + 1900) &&
+           mes == (atual->tm_mon + 1) &&
+           dia == atual->tm_mday;
+}
+
 void Visita::validarData(const std::string& data){
     if(!dataValida(data)){
         throw DadoInvalidoException("Data invalida. Use o formato dd/mm/aaaa.");
@@ -113,6 +141,9 @@ _animal(animal)
     if(dataNoPassado(_dataVisita)){
         throw DataPassadaException(_dataVisita);
     }
+    if (diaAtual(_dataVisita) && horarioNoPassado(_horarioVisita)) {
+        throw DadoInvalidoException("Horario ja passou para a data de hoje.");
+    }
 }
 
 //construtor para visita ja existente(lida de arquivo)
@@ -135,6 +166,9 @@ _animal(animal)
     }
     if(!horarioValido(_horarioVisita)){
         throw std::invalid_argument("Horario invalido.");
+    }
+    if (diaAtual(_dataVisita) && horarioNoPassado(_horarioVisita)) {
+        throw DadoInvalidoException("Horario ja passou para a data de hoje.");
     }
     if(_animal == nullptr){
         throw std::invalid_argument("Animal e obrigatorio para visita");
@@ -193,6 +227,9 @@ void Visita::remarcar(const std::string& novaData, const std::string& novoHorari
     if(!horarioValido(novoHorario)){
         throw std::invalid_argument("Horario invalido.");
     }
+    if (diaAtual(_dataVisita) && horarioNoPassado(_horarioVisita)) {
+        throw DadoInvalidoException("Horario ja passou para a data de hoje.");
+    }
     _dataVisita = novaData;
     _horarioVisita = novoHorario;
 }
@@ -222,7 +259,9 @@ void Visita::setDataVisita(const std::string& novaData){
     if(dataNoPassado(novaData)){
         throw DataPassadaException(novaData);
     }
-
+    if (diaAtual(_dataVisita) && horarioNoPassado(_horarioVisita)) {
+        throw DadoInvalidoException("Horario ja passou para a data de hoje.");
+    }
     _dataVisita = novaData;
 }
 
