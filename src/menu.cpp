@@ -6,6 +6,8 @@
 #include "relatorioVisitas.hpp"
 #include "relatorioDoacoes.hpp"
 #include "relatorioRegistrosMedicos.hpp"
+#include "relatorioFuncionarios.hpp"
+#include "relatorioUsuarios.hpp"
 #include <cstdlib>
 #include <exception>
 #include <iostream>
@@ -210,6 +212,8 @@ void Menu::menuRelatorios() const {
         std::cout << "2. Relatorio de Visitas\n";
         std::cout << "3. Relatorio de Doacoes\n";
         std::cout << "4. Relatorio de Registros Medicos\n";
+        std::cout << "5. Relatorio de Usuarios\n";
+        std::cout << "6. Relatorio de Funcionarios\n";
         std::cout << "0. Voltar\n";
         int op = lerInt("Opcao: ");
         if (op == 0) return;
@@ -234,6 +238,14 @@ void Menu::menuRelatorios() const {
             case 4:
                 relatorio = std::make_unique<RelatorioRegistrosMedicos>(abrigo);
                 nomePadrao = "relatorio_registros_medicos.txt";
+                break;
+            case 5:
+                relatorio = std::make_unique<RelatorioUsuarios>(usuarios);
+                nomePadrao = "relatorio_usuarios.txt";
+                break;
+            case 6:
+                relatorio = std::make_unique<RelatorioFuncionarios>(funcionarios);
+                nomePadrao = "relatorio_funcionarios.txt";
                 break;
             default:
                 std::cout << "Opcao invalida." << std::endl;

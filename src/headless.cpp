@@ -15,6 +15,8 @@
 #include "excecoes.hpp"
 #include "relatorioDoacoes.hpp"
 #include "relatorioRegistrosMedicos.hpp"
+#include "relatorioFuncionarios.hpp"
+#include "relatorioUsuarios.hpp"
 
 //se a leitura da entrada falhou, limpa o erro e descarta o resto da linha
 static void recuperarEntrada(std::ifstream& entrada){
@@ -273,6 +275,12 @@ void Headless::executar(std::ifstream& entrada, std::ofstream& saida){
             }
             else if(comando == "RELATORIO_REGISTROS_MEDICOS"){
                 RelatorioRegistrosMedicos(abrigo).gerar(saida);
+            }
+            else if(comando == "RELATORIO_USUARIOS"){
+                RelatorioUsuarios(usuarios).gerar(saida);
+            }
+            else if(comando == "RELATORIO_FUNCIONARIOS"){
+                RelatorioFuncionarios(funcionarios).gerar(saida);
             }
 
             // PARTE DE ADOCAO
