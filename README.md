@@ -33,12 +33,13 @@ classDiagram
 
     class Pessoa {
         <<abstract>>
+        #int codigo
         #string nome
         #string endereco
         #string telefone
-        #int codigo
         +atualizarCadastro()
         +exibirMenu()*
+        +executarOpcao()*
     }
     class Usuario {
         -vector~int~ favoritos
@@ -49,6 +50,7 @@ classDiagram
         +agendarVisita()
         +cancelarVisita()
         +fazerDoacao()
+        +fazerDoacaoMaterial()
         +solicitarAdocao()
         +consultarSolicitacoes()
         +cancelarSolicitacao()
@@ -57,38 +59,38 @@ classDiagram
         +cadastrarGato()
         +cadastrarCao()
         +mudarStatusAnimal()
-        +gerarRelatorioDoacoes()
         +registrarAtendimentoMedico()
         +consultarVisitasAgendadas()
         +avaliarAdocao()
+        +gerarRelatorioDoacoes()
     }
 
     class Animal {
+        <<abstract>>
         -int codigo
         -string nome
-        -string especie
         -string raca
         -int idade
         -string porte
+        -string genero
         -string caracteristicaPrincipal
         -string status
+        +getEspecie()*
         +fornecerDados()
         +atualizarStatus()
         +estaDisponivelParaAdocao()
     }
-    class Gato
+    class Gato {
         -bool conviveComOutrosGatos
+        +getEspecie()
+        +fornecerDados()
+    }
     class Cao {
         -bool adestrado
+        +getEspecie()
+        +fornecerDados()
     }
 
-    class Doacao {
-        -int codigoDoacao
-        -double valor
-        -string item
-        -int quantidade
-        -string data
-    }
     class Visita {
         -int codigo
         -string nomeVisitante
@@ -99,6 +101,13 @@ classDiagram
         +cancelarVisita()
         +marcarComoRealizada()
         +remarcar()
+    }
+    class StatusVisita {
+        <<enumeration>>
+        AGENDADA
+        CONFIRMADA
+        REALIZADA
+        CANCELADA
     }
     class Adocao {
         -int codigo
@@ -111,11 +120,22 @@ classDiagram
         +recusar()
         +cancelarSolicitacao()
     }
+    class Doacao {
+        -int codigoDoacao
+        -bool monetaria
+        -double valor
+        -string item
+        -int quantidade
+        -string data
+        +emitirRecibo()
+    }
     class RegistroMedico {
         -int codigoRegistro
+        -int codigoAnimal
         -string descricaoTratamento
         -string data
     }
+
     class Abrigo {
         -vector~Animal~ animais
         -vector~Visita~ visitas
@@ -129,31 +149,90 @@ classDiagram
         +registrarDoacao()
         +registrarRegistroMedico()
     }
+
     class Relatorio {
         <<abstract>>
         +gerar()*
         +gerarArquivo()
     }
+    class RelatorioAnimais {
+        +gerar()
+    }
+    class RelatorioVisitas {
+        +gerar()
+    }
+    class RelatorioDoacoes {
+        +gerar()
+    }
+    class RelatorioRegistrosMedicos {
+        +gerar()
+    }
+    class RelatorioUsuarios {
+        +gerar()
+    }
+    class RelatorioFuncionarios {
+        +gerar()
+    }
 
+    class Menu {
+        -vector~Usuario~ usuarios
+        -vector~Funcionario~ funcionarios
+        +executar()
+        +opcoesUsuario()
+        +opcoesFuncionario()
+    }
+    class Headless {
+        +executar()$
+    }
+
+    %% Herança
     Pessoa <|-- Usuario
     Pessoa <|-- Funcionario
     Animal <|-- Gato
     Animal <|-- Cao
+    Relatorio <|-- RelatorioAnimais
+    Relatorio <|-- RelatorioVisitas
+    Relatorio <|-- RelatorioDoacoes
+    Relatorio <|-- RelatorioRegistrosMedicos
+    Relatorio <|-- RelatorioUsuarios
+    Relatorio <|-- RelatorioFuncionarios
 
+    %% Abrigo
     Abrigo "1" *-- "0..*" Animal
     Abrigo "1" *-- "0..*" Visita
     Abrigo "1" *-- "0..*" Adocao
+    Abrigo "1" *-- "0..*" Doacao
+    Abrigo "1" *-- "0..*" RegistroMedico
 
-    Usuario "1" --> "0..5" Animal : favoritos
-    Usuario ..> Doacao : faz
-    Usuario ..> Visita : agenda
+    %% Associações
+    Visita --> StatusVisita
+    Visita "0..*" --> "1" Animal
     Adocao "0..*" --> "1" Usuario : solicitante
     Adocao "0..*" --> "0..1" Funcionario : avaliador
     Adocao "0..*" --> "1" Animal
-    Visita "0..*" --> "0..1" Animal
-    Funcionario ..> RegistroMedico : registra
+
+    %% Dependências
+    Usuario ..> Animal : favoritos (codigos)
+    Usuario ..> Abrigo
+    Funcionario ..> Abrigo
     RegistroMedico ..> Animal : paciente
-    Relatorio ..> Abrigo
+
+    %% Relatórios
+    RelatorioAnimais ..> Abrigo
+    RelatorioVisitas ..> Abrigo
+    RelatorioDoacoes ..> Abrigo
+    RelatorioRegistrosMedicos ..> Abrigo
+    RelatorioUsuarios ..> Usuario
+    RelatorioFuncionarios ..> Funcionario
+
+    %% Interface
+    Menu *-- Abrigo
+    Menu "1" *-- "0..*" Usuario
+    Menu "1" *-- "0..*" Funcionario
+    Menu ..> Relatorio
+    Pessoa ..> Menu : executarOpcao
+    Headless ..> Abrigo
+    Headless ..> Relatorio
 ```
 
 ## 🔄 Como funciona
