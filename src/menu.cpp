@@ -279,11 +279,15 @@ void Menu::opcoesUsuario(Usuario& u, int opcao) {
             break;
         case 5: {
             int codAnimal = lerInt("Codigo do animal: ");
+            abrigo.getAnimal(codAnimal);           //lanca RegistroNaoEncontradoException se nao existir
+            if(!abrigo.getAnimal(codAnimal)->estaDisponivelParaAdocao())
+                throw std::invalid_argument("Animal nao disponivel para visita.");
             std::string data = lerTexto("Data (dd/mm/aaaa): ");
+            Visita::validarData(data);             //erro imediato, antes de pedir o horario
+
             std::string horario = lerTexto("Horario (hh:mm): ");
             std::string status = u.agendarVisita(abrigo, proximaVisita, data, horario, codAnimal);
             std::cout << "Visita " << proximaVisita << " agendada (" << status << ")." << std::endl;
-            //so incrementa se o agendamento deu certo
             proximaVisita++;
             break;
         }
@@ -455,6 +459,7 @@ void Menu::opcoesFuncionario(Funcionario& f, int opcao) {
         case 10: {
             int cod = lerInt("Codigo da visita: ");
             std::string data = lerTexto("Nova data (dd/mm/aaaa): ");
+            Visita::validarData(data);
             std::string horario = lerTexto("Novo horario (hh:mm): ");
             abrigo.remarcarVisita(cod, data, horario);
             std::cout << "Visita remarcada." << std::endl;

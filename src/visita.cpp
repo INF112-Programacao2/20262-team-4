@@ -1,5 +1,7 @@
 #include "visita.hpp"
+#include "excecoes.hpp"
 #include <stdexcept>
+#include <ctime>
 
 //funcao auxiliar
 //valida uma data no formato padrao, incluindo ano bissexto
@@ -56,6 +58,34 @@ static bool horarioValido(const std::string& h){
     return hora <= 23 && minuto <= 59;
 }
 
+//funcao auxiliar
+//verifica se e uma data no passado
+static bool dataNoPassado(const std::string& d){
+    int dia = std::stoi(d.substr(0, 2));
+    int mes = std::stoi(d.substr(3, 2));
+    int ano = std::stoi(d.substr(6, 4));
+
+    std::time_t agora = std::time(nullptr);
+    std::tm* hoje = std::localtime(&agora);
+
+    int anoHoje = hoje->tm_year + 1900;
+    int mesHoje = hoje->tm_mon + 1;
+    int diaHoje = hoje->tm_mday;
+
+    if(ano != anoHoje) return ano < anoHoje;
+    if(mes != mesHoje) return mes < mesHoje;
+    return dia < diaHoje;      //hoje ainda e permitido
+}
+
+void Visita::validarData(const std::string& data){
+    if(!dataValida(data)){
+        throw DadoInvalidoException("Data invalida. Use o formato dd/mm/aaaa.");
+    }
+    if(dataNoPassado(data)){
+        throw DataPassadaException(data);
+    }
+}
+
 //contrutor de nova visita
 Visita::Visita(int Codigo, const std::string& nomeVisitante, const std::string& DataVisita, const std::string& HorarioVisita, Animal* animal): 
 _codigo(Codigo), 
@@ -79,6 +109,9 @@ _animal(animal)
     }
     if(_animal == nullptr){
         throw std::invalid_argument("Animal e obrigatorio para visita");
+    }
+    if(dataNoPassado(_dataVisita)){
+        throw DataPassadaException(_dataVisita);
     }
 }
 
@@ -154,6 +187,9 @@ void Visita::remarcar(const std::string& novaData, const std::string& novoHorari
     if(!dataValida(novaData)){
         throw std::invalid_argument("Data invalida.");
     }
+    if(dataNoPassado(novaData)){
+        throw DataPassadaException(novaData);
+    }
     if(!horarioValido(novoHorario)){
         throw std::invalid_argument("Horario invalido.");
     }
@@ -182,6 +218,9 @@ void Visita::setDataVisita(const std::string& novaData){
     }
     if(!dataValida(novaData)){
         throw std::invalid_argument("Data invalida.");
+    }
+    if(dataNoPassado(novaData)){
+        throw DataPassadaException(novaData);
     }
 
     _dataVisita = novaData;

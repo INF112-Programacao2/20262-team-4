@@ -46,6 +46,8 @@ public:
     std::string getStatusTexto() const;
 
     Animal* getAnimal() const;
+
+    static void validarData(const std::string& data);
 };
 
 #endif

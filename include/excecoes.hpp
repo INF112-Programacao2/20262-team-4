@@ -63,4 +63,10 @@ class AdocaoOperacaoInvalidaException : public AbrigoException {
         explicit AdocaoOperacaoInvalidaException(const std::string &operacao, const std::string &status);
 };
 
+//data de visita que ja passou
+class DataPassadaException : public DadoInvalidoException{
+    public:
+        explicit DataPassadaException(const std::string& data);
+};
+
 #endif
