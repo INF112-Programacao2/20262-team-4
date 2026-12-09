@@ -311,9 +311,12 @@ void Menu::opcoesUsuario(Usuario& u, int opcao) {
             //doacao pode ser em dinheiro ou em item
             int tipo = lerInt("Doacao em (1 = dinheiro, 2 = item): ");
             if (tipo == 1) {
-                double valor = lerDouble("Valor (R$): ");
-                std::string data = lerTexto("Data (dd/mm/aaaa): ");
-                int cod = u.fazerDoacao(abrigo, valor, data);
+                double valor;
+                std::cout << "Valor (R$): ";
+                Doacao::ValidarValor(valor);
+                std::string data;
+                std::cout << "Data (dd/mm/aaaa): ";
+                std::getline(std::cin >> std::ws, data);int cod = u.fazerDoacao(abrigo, valor, data);
                 std::cout << "Obrigado! Codigo da doacao: " << cod << std::endl;
                 if(lerInt("Deseja emitir o recibo? (1 = sim, 0 = nao): ") == 1)
                     abrigo.getDoacoes().back().EmitirRecibo(std::cout);
