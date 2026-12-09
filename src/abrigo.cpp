@@ -29,7 +29,7 @@ void Abrigo::cadastrarGato(int codigo, const std::string& nome, const std::strin
             throw DadoInvalidoException("Ja existe um animal com o codigo " + std::to_string(codigo) + ".");
     //nome obrigatorio
     if (nome.empty()) {
-        throw std::invalid_argument("Nome vazio para CAD_GATO.");
+        throw DadoInvalidoException("Nome vazio para CAD_GATO.");
     }
     //guarda gato no vetor
     animais.push_back(std::make_unique<Gato>(codigo, nome, raca, idade, porte, genero, caracteristica, status, conviveComOutrosGatos));
@@ -41,7 +41,7 @@ void Abrigo::cadastrarCao(int codigo, const std::string& nome, const std::string
         if (a->getCodigo() == codigo)
             throw DadoInvalidoException("Ja existe um animal com o codigo " + std::to_string(codigo) + ".");
     if (nome.empty()) {
-        throw std::invalid_argument("Nome vazio para CAD_CAO.");
+        throw DadoInvalidoException("Nome vazio para CAD_CAO.");
     }
     animais.push_back(std::make_unique<Cao>(codigo, nome, raca, idade, porte, genero, caracteristica, status, adestrado));
 }

@@ -16,6 +16,15 @@
 #include "relatorioDoacoes.hpp"
 #include "relatorioRegistrosMedicos.hpp"
 
+//se a leitura da entrada falhou, limpa o erro e descarta o resto da linha
+static void recuperarEntrada(std::ifstream& entrada){
+    if(entrada.fail()){
+        entrada.clear();                //limpa o estado de erro
+        std::string lixo;
+        std::getline(entrada, lixo);    //descarta o resto da linha
+    }
+}
+
 //loop principal do modo headlees
 //le um comando por vez
 void Headless::executar(std::ifstream& entrada, std::ofstream& saida){
@@ -339,14 +348,12 @@ void Headless::executar(std::ifstream& entrada, std::ofstream& saida){
                 std::getline(entrada, resto);   //descarta o resto da linha desconhecida
                 throw std::invalid_argument("Comando desconhecido: " + comando);
             }
+        } catch(const AbrigoException& e){
+            saida << "ERRO: " << e.what() << std::endl;
+            recuperarEntrada(entrada);
         } catch(const std::exception& e){
             saida << "ERRO: " << e.what() << std::endl;
-            //se a leitura falhou
-            if(entrada.fail()){
-                entrada.clear();        //limpa o estado de erro
-                std::string lixo;
-                std::getline(entrada, lixo);    //descarta o resto da linha
-            }
+            recuperarEntrada(entrada);
         }
     }
     saida << "=== FIM MODO HEADLESS ===" << std::endl;

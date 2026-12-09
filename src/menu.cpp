@@ -156,8 +156,10 @@ void Menu::executar() {
             } else {
                 std::cout << "Opcao invalida." << std::endl;
             }
-        } catch (const std::exception& e) {
+        } catch (const AbrigoException& e) {
             std::cout << "Erro: " << e.what() << std::endl;
+        } catch (const std::exception& e) {
+            std::cout << "Erro inesperado: " << e.what() << std::endl;
         }
     }
 }
@@ -172,9 +174,18 @@ void Menu::rodarSessao(Pessoa& pessoa) {
         try {
             //polimorfismo: cada tipo de pessoa executa o seu conjunto de opcoes
             pessoa.executarOpcao(op, *this);
-        } catch (const std::exception& e) {
-            //tratamento de erros
+        } catch (const StatusInvalidoException& e) {
+            std::cout << "Status invalido. " << e.what() << std::endl;
+        } catch (const PorteInvalidoException& e) {
+            std::cout << "Porte invalido. " << e.what() << std::endl;
+        } catch (const GeneroInvalidoException& e) {
+            std::cout << "Genero invalido. " << e.what() << std::endl;
+        } catch (const RegistroNaoEncontradoException& e) {
+            std::cout << "Nao encontrado: " << e.what() << std::endl;
+        } catch (const AbrigoException& e) {
             std::cout << "Erro: " << e.what() << std::endl;
+        } catch (const std::exception& e) {
+            std::cout << "Erro inesperado: " << e.what() << std::endl;
         }
     }
 }
@@ -337,23 +348,36 @@ void Menu::opcoesFuncionario(Funcionario& f, int opcao) {
                 std::cout << "Tipo invalido." << std::endl;
                 break;
             }
-            int cod = lerInt("Codigo: ");
-            std::string nome = lerTexto("Nome: ");
-            std::string raca = lerTexto("Raca: ");
-            int idade = lerInt("Idade: ");
-            std::string porte = lerPorte();
-            std::string genero = lerGenero();
-            std::string caracteristica = lerTexto("Caracteristica: ");
-            std::string status = lerStatus();
-            if (tipo == 1) {
-                bool convive = lerInt("Convive com outros gatos? (1 = sim, 0 = nao): ") == 1;
-                f.cadastrarGato(abrigo, cod, nome, raca, idade, porte, genero, caracteristica, status, convive);
-                std::cout << "Gato cadastrado." << std::endl;
-            } else {
-                //so o cao tem o atributo adestrado
-                bool adestrado = lerInt("Adestrado? (1 = sim, 0 = nao): ") == 1;
-                f.cadastrarCao(abrigo, cod, nome, raca, idade, porte, genero, caracteristica, status, adestrado);
-                std::cout << "Cao cadastrado." << std::endl;
+
+            //tratamento dos dados inseridos pelo funcionario 
+            while (true) {
+                try {
+                    int cod = lerInt("Codigo: ");
+                    std::string nome = lerTexto("Nome: ");
+                    std::string raca = lerTexto("Raca: ");
+                    int idade = lerInt("Idade: ");
+                    std::string porte = lerPorte();
+                    std::string genero = lerGenero();
+                    std::string caracteristica = lerTexto("Caracteristica: ");
+                    std::string status = lerStatus();
+
+                    if (tipo == 1) {
+                        bool convive = lerInt("Convive com outros gatos? (1 = sim, 0 = nao): ") == 1;
+                        f.cadastrarGato(abrigo, cod, nome, raca, idade, porte, genero, caracteristica, status, convive);
+                        std::cout << "Gato cadastrado." << std::endl;
+                    } else {
+                        //so o cao tem o atributo adestrado
+                        bool adestrado = lerInt("Adestrado? (1 = sim, 0 = nao): ") == 1;
+                        f.cadastrarCao(abrigo, cod, nome, raca, idade, porte, genero, caracteristica, status, adestrado);
+                        std::cout << "Cao cadastrado." << std::endl;
+                    }
+                    break;  
+                } catch (const DadoInvalidoException& e) {
+                    std::cout << "Erro: " << e.what() << std::endl;
+                    if (lerInt("Tentar novamente? (1 = sim, 0 = nao): ") != 1)
+                        break;
+                }
+                
             }
             break;
         }
