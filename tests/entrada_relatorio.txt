@@ -1,4 +1,4 @@
-CAD_GATO 1 3 Pequeno "Disponivel" Siames Docil Mimi
+CAD_GATO 1 3 Pequeno "Disponivel" 1 Siames Docil Mimi
 VISITA_AGENDAR 1 10/12/2026 14:00 1 Maria Silva
 RELATORIO_ANIMAIS
 RELATORIO_VISITAS

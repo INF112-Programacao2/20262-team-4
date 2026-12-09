@@ -22,6 +22,18 @@ void RelatorioAnimais::gerar(std::ofstream& out) const{
         out << "IDADE: " << animais[i]->getIdade() << std::endl;
         out << "PORTE: " << animais[i]->getPorte() << std::endl;
         out << "STATUS: " << animais[i]->getStatus() << std::endl;
+
+        //atributo especifico de Gato 
+        const Gato* gato = dynamic_cast<const Gato*>(animais[i].get());
+        if(gato != nullptr){
+            out << "CONVIVE COM OUTROS GATOS: " << (gato->getConviveComOutrosGatos() ? "Sim" : "Nao") << std::endl;
+        }
+
+        //atributo especifico de Cao
+        const Cao* cao = dynamic_cast<const Cao*>(animais[i].get());
+        if(cao != nullptr){
+            out << "ADESTRADO: " << (cao->getAdestrado() ? "Sim" : "Nao") << std::endl;
+        }
     }
     
     out << "\nTotal de animais: " << animais.size() << std::endl;

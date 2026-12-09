@@ -46,14 +46,16 @@ void Headless::executar(std::ifstream& entrada, std::ofstream& saida){
             //PARTE DE CADASTRO DE ANIMAIS:
             else if (comando == "CAD_GATO"){
                 std::string nome, raca, caracteristica, status, porte, genero;
-                int idade, codigo;
-                if(!(entrada >> codigo >> idade >> porte >> genero >> std::quoted(status) >> raca >> caracteristica)){
+                int idade, codigo, conviveInt;
+                //convive com outros gatos (0 ou 1)
+                if(!(entrada >> codigo >> idade >> porte >> genero >> std::quoted(status) >> conviveInt >> raca >> caracteristica)){
                     throw std::invalid_argument("Dados invalidos para CAD_GATO");
                 }
                 entrada.ignore(1, ' ');         //descarta o espaco antes do nome
                 std::getline(entrada, nome);   //nome e o resto da linha
 
-                abrigo.cadastrarGato(codigo, nome, raca, idade, porte, genero, caracteristica, status);
+                bool convive(conviveInt);       //converte (int) para (bool)
+                abrigo.cadastrarGato(codigo, nome, raca, idade, porte, genero, caracteristica, status, convive);
                 saida << "OK: Gato codigo " << codigo << " (" << nome << ") cadastrado. " << std::endl;
             } 
             else if (comando == "CAD_CAO"){
