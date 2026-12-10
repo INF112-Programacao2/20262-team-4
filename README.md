@@ -121,19 +121,28 @@ classDiagram
         +cancelarSolicitacao()
     }
     class Doacao {
+        -static int codigo
         -int codigoDoacao
         -bool monetaria
         -double valor
         -string item
         -int quantidade
         -string data
-        +emitirRecibo()
+        +isMonetaria() bool
+        +ValidarData()
+        +ValidarValor()
+        +ValidarItem()
+        +ValidarQuantidade()
+        +EmitirRecibo() 
     }
     class RegistroMedico {
+        -static int codigo
         -int codigoRegistro
         -int codigoAnimal
         -string descricaoTratamento
         -string data
+        +ValidarDescricao()
+        +ValidarData()
     }
 
     class Abrigo {
