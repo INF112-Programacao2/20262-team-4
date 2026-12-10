@@ -128,7 +128,7 @@ classDiagram
         -string item
         -int quantidade
         -string data
-        +isMonetaria() bool
+        +isMonetaria() 
         +ValidarData()
         +ValidarValor()
         +ValidarItem()
