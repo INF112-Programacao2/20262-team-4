@@ -411,7 +411,10 @@ void Menu::opcoesFuncionario(Funcionario& f, int opcao) {
         }
         case 3: {
             int cod = lerInt("Codigo do animal: ");
+            // Verifica se o animal existe antes de solicitar os outros dados
+            abrigo.getAnimal(cod);
             std::string data = lerTexto("Data (dd/mm/aaaa): ");
+            RegistroMedico::ValidarData(data);
             std::string descricao = lerTexto("Descricao: ");
             f.registrarAtendimentoMedico(abrigo, cod, descricao, data);
             break;
@@ -450,9 +453,16 @@ void Menu::opcoesFuncionario(Funcionario& f, int opcao) {
             {
                 int codigoAnimal = lerInt("Codigo do animal: ");
                 bool encontrou = false;
+
+                std::cout << "\n";
+                std::cout << "========================================\n";
+                std::cout << "       HISTORICO DE REGISTROS MEDICOS\n";
+                std::cout << "========================================\n";
+                std::cout << "Animal: " << codigoAnimal << "\n";
                 for(const RegistroMedico& registro : abrigo.getRegistrosMedicos()){
                     if(registro.getCodigoAnimal() == codigoAnimal){
-                        std::cout << "\nCODIGO: " << registro.getCodigoRegistro() << std::endl;
+                        std::cout << "\n----------------------------------------\n";
+                        std::cout << "CODIGO DO REGISTRO: " << registro.getCodigoRegistro() << std::endl;
                         std::cout << "CODIGO ANIMAL: " << registro.getCodigoAnimal() << std::endl;
                         std::cout << "DATA: " << registro.getData() << std::endl;
                         std::cout << "DESCRICAO: " << registro.getDescricaoTratamento() << std::endl;
@@ -461,6 +471,8 @@ void Menu::opcoesFuncionario(Funcionario& f, int opcao) {
                 }
                 if(!encontrou)
                     std::cout << "Nenhum registro medico encontrado para este animal." << std::endl;
+
+                std::cout << "========================================\n";
             }
         break;
         case 8:

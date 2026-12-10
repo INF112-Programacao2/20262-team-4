@@ -18,6 +18,8 @@ class RegistroMedico{
         int getCodigoAnimal() const;
         std::string getDescricaoTratamento() const;
         std::string getData() const;
+
+        static void ValidarData(std::string &data);
 };
 
 #endif

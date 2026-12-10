@@ -2,6 +2,7 @@
 #include "excecoes.hpp"
 #include <iostream>
 #include <stdexcept>
+#include <ctime>
 
 // Inicializa o contador de códigos da classe
 int RegistroMedico::codigo = 1;
@@ -24,20 +25,78 @@ void ValidarDescricao(std::string &descricaoTratamento){
     }
 }
 
-// Verifica se a data foi informada
-void ValidarDataRegistro(std::string &data){
+// Verifica se a data existe no calendario
+static bool DataMedicaValida(const std::string& data){
+    if(data.size() != 10 || data[2] != '/' || data[5] != '/')
+        return false;
+
+    for(int i = 0; i < 10; i++){
+        if(i != 2 && i != 5 && (data[i] < '0' || data[i] > '9'))
+            return false;
+    }
+
+    int dia = std::stoi(data.substr(0, 2));
+    int mes = std::stoi(data.substr(3, 2));
+    int ano = std::stoi(data.substr(6, 4));
+
+    if(ano < 1 || mes < 1 || mes > 12 || dia < 1)
+        return false;
+
+    int maximo;
+
+    if(mes == 2){
+        bool bissexto = (ano % 4 == 0 && ano % 100 != 0) || ano % 400 == 0;
+        maximo = bissexto ? 29 : 28;
+    }
+    else if(mes == 4 || mes == 6 || mes == 9 || mes == 11)
+        maximo = 30;
+    else
+        maximo = 31;
+
+    return dia <= maximo;
+}
+
+// Verifica se a data informada esta no futuro
+static bool DataMedicaFutura(const std::string& data){
+    int dia = std::stoi(data.substr(0, 2));
+    int mes = std::stoi(data.substr(3, 2));
+    int ano = std::stoi(data.substr(6, 4));
+
+    std::time_t agora = std::time(nullptr);
+    std::tm* hoje = std::localtime(&agora);
+
+    int anoHoje = hoje->tm_year + 1900;
+    int mesHoje = hoje->tm_mon + 1;
+    int diaHoje = hoje->tm_mday;
+
+    if(ano > anoHoje)
+        return true;
+
+    if(ano == anoHoje && mes > mesHoje)
+        return true;
+
+    if(ano == anoHoje && mes == mesHoje && dia > diaHoje)
+        return true;
+
+    return false;
+}
+
+// Valida a data do registro medico
+void RegistroMedico::ValidarData(std::string &data){
     while(true){
         try{
-            // Lança uma exceção caso a data esteja vazia
-            if(data.empty())
-                throw DadoInvalidoException("A data nao pode ser vazia!");
+            if(!DataMedicaValida(data))
+                throw DadoInvalidoException("Data invalida. Use o formato dd/mm/aaaa.");
+
+            if(DataMedicaFutura(data))
+                throw DadoInvalidoException("A data do registro medico nao pode ser futura.");
 
             break;
-        // Captura a exceção, exibe a mensagem e solicita uma nova data
-        }catch(const DadoInvalidoException &e){
+        }
+        catch(const DadoInvalidoException &e){
             std::cout << e.what() << std::endl;
             std::cout << "Digite outra data: ";
-            std::cin >> data;
+            std::getline(std::cin >> std::ws, data);
         }
     }
 }
@@ -46,7 +105,7 @@ void ValidarDataRegistro(std::string &data){
 RegistroMedico::RegistroMedico(int codigoAnimal, std::string descricaoTratamento, std::string data) {
     // Verifica se a descrição e a data são válidas
     ValidarDescricao(descricaoTratamento);
-    ValidarDataRegistro(data);
+    ValidarData(data);
 
     // Atribui os dados aos atributos da classe
     this->codigoAnimal = codigoAnimal;
