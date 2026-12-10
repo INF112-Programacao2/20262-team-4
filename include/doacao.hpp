@@ -27,7 +27,10 @@ class Doacao{
         int getQuantidade() const;
         
         bool isMonetaria() const;
-        static void ValidarValor(double& valor);
+        static void ValidarData(const std::string& data);
+        static void ValidarValor(double valor);
+        static void ValidarItem(const std::string& item);
+        static void ValidarQuantidade(int quantidade);
 
         // Escreve o recibo na saida informada (tela ou arquivo headless)
         void EmitirRecibo(std::ostream& saida) const;

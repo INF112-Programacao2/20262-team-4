@@ -8,6 +8,7 @@
 #include "relatorioRegistrosMedicos.hpp"
 #include "relatorioFuncionarios.hpp"
 #include "relatorioUsuarios.hpp"
+#include "doacao.hpp"
 #include <cstdlib>
 #include <exception>
 #include <iostream>
@@ -94,6 +95,86 @@ static std::string lerStatus() {
             case 4: return "Adotado";
             default:
                 std::cout << "Opcao invalida. Escolha de 1 a 4." << std::endl;
+        }
+    }
+}
+
+static double lerValorDoacao(){
+    while(true){
+        double valor = lerDouble("Valor (R$): ");
+
+        try{
+            Doacao::ValidarValor(valor);
+            return valor;
+        }catch(const DadoInvalidoException& e){
+            std::cout << e.what() << std::endl;
+        }
+    }
+}
+
+static std::string lerItemDoacao(){
+    while(true){
+        std::string item = lerTexto("Item: ");
+
+        try{
+            Doacao::ValidarItem(item);
+            return item;
+        }catch(const DadoInvalidoException& e){
+            std::cout << e.what() << std::endl;
+        }
+    }
+}
+
+static int lerQuantidadeDoacao(){
+    while(true){
+        int quantidade = lerInt("Quantidade: ");
+
+        try{
+            Doacao::ValidarQuantidade(quantidade);
+            return quantidade;
+        }catch(const DadoInvalidoException& e){
+            std::cout << e.what() << std::endl;
+        }
+    }
+}
+
+static std::string lerDataDoacao(){
+    while(true){
+        std::string data = lerTexto("Data (dd/mm/aaaa): ");
+
+        try{
+            Doacao::ValidarData(data);
+            return data;
+        }catch(const DadoInvalidoException& e){
+            std::cout << e.what() << std::endl;
+        }
+    }
+}
+
+// Le a descricao ate o usuario inserir uma valida
+static std::string lerDescricaoRegistroMedico(){
+    while(true){
+        std::string descricao = lerTexto("Descricao: ");
+
+        try{
+            RegistroMedico::ValidarDescricao(descricao);
+            return descricao;
+        }catch(const DadoInvalidoException& e){
+            std::cout << e.what() << std::endl;
+        }
+    }
+}
+
+// Le a data ate o usuario inserir uma valida
+static std::string lerDataRegistroMedico(){
+    while(true){
+        std::string data = lerTexto("Data (dd/mm/aaaa): ");
+
+        try{
+            RegistroMedico::ValidarData(data);
+            return data;
+        }catch(const DadoInvalidoException& e){
+            std::cout << e.what() << std::endl;
         }
     }
 }
@@ -307,30 +388,30 @@ void Menu::opcoesUsuario(Usuario& u, int opcao) {
             u.cancelarVisita(abrigo, lerInt("Codigo da visita: "));
             std::cout << "Visita cancelada." << std::endl;
             break;
-        case 7: {
-            //doacao pode ser em dinheiro ou em item
+       case 7: {
+            // Doacao pode ser em dinheiro ou em item
             int tipo = lerInt("Doacao em (1 = dinheiro, 2 = item): ");
-            if (tipo == 1) {
-                double valor;
-                std::cout << "Valor (R$): ";
-                Doacao::ValidarValor(valor);
-                std::string data;
-                std::cout << "Data (dd/mm/aaaa): ";
-                std::getline(std::cin >> std::ws, data);int cod = u.fazerDoacao(abrigo, valor, data);
+            if(tipo == 1){
+                double valor = lerValorDoacao();
+                std::string data = lerDataDoacao();
+                int cod = u.fazerDoacao(abrigo, valor, data);
                 std::cout << "Obrigado! Codigo da doacao: " << cod << std::endl;
                 if(lerInt("Deseja emitir o recibo? (1 = sim, 0 = nao): ") == 1)
                     abrigo.getDoacoes().back().EmitirRecibo(std::cout);
-            } else if (tipo == 2) {
-                std::string item = lerTexto("Item: ");
-                int quantidade = lerInt("Quantidade: ");
-                std::string data = lerTexto("Data (dd/mm/aaaa): ");
+
+            }else if(tipo == 2){
+                std::string item = lerItemDoacao();
+                int quantidade = lerQuantidadeDoacao();
+                std::string data = lerDataDoacao();
                 int cod = u.fazerDoacaoMaterial(abrigo, item, quantidade, data);
                 std::cout << "Obrigado! Codigo da doacao: " << cod << std::endl;
                 if(lerInt("Deseja emitir o recibo? (1 = sim, 0 = nao): ") == 1)
                     abrigo.getDoacoes().back().EmitirRecibo(std::cout);
-            } else {
+
+            }else{
                 std::cout << "Tipo invalido." << std::endl;
             }
+
             break;
         }
         case 8: {
@@ -413,9 +494,8 @@ void Menu::opcoesFuncionario(Funcionario& f, int opcao) {
             int cod = lerInt("Codigo do animal: ");
             // Verifica se o animal existe antes de solicitar os outros dados
             abrigo.getAnimal(cod);
-            std::string data = lerTexto("Data (dd/mm/aaaa): ");
-            RegistroMedico::ValidarData(data);
-            std::string descricao = lerTexto("Descricao: ");
+            std::string data = lerDataRegistroMedico();
+            std::string descricao = lerDescricaoRegistroMedico();
             f.registrarAtendimentoMedico(abrigo, cod, descricao, data);
             break;
         }

@@ -19,7 +19,8 @@ class RegistroMedico{
         std::string getDescricaoTratamento() const;
         std::string getData() const;
 
-        static void ValidarData(std::string &data);
+        static void ValidarDescricao(const std::string& descricaoTratamento);
+        static void ValidarData(const std::string& data);
 };
 
 #endif

@@ -41,8 +41,8 @@ static bool dataValida(const std::string& d){
     return dia <= maximo;
 }
 
-// Verifica se a data informada corresponde ao dia atual
-static bool dataEhHoje(const std::string& d){
+// Verifica se a data informada e futura
+static bool dataEhFutura(const std::string& d){
     int dia = std::stoi(d.substr(0, 2));
     int mes = std::stoi(d.substr(3, 2));
     int ano = std::stoi(d.substr(6, 4));
@@ -54,87 +54,59 @@ static bool dataEhHoje(const std::string& d){
     int mesHoje = hoje->tm_mon + 1;
     int diaHoje = hoje->tm_mday;
 
-    return ano == anoHoje && mes == mesHoje && dia == diaHoje;
+    if(ano > anoHoje)
+        return true;
+
+    if(ano == anoHoje && mes > mesHoje)
+        return true;
+
+    if(ano == anoHoje && mes == mesHoje && dia > diaHoje)
+        return true;
+
+    return false;
 }
 
-// Verifica se a data da doacao e valida e corresponde ao dia atual
-void ValidarData(std::string &data){
-    while(true){
-        try{
-            if(!dataValida(data))
-                throw DadoInvalidoException("Data invalida. Use o formato dd/mm/aaaa.");
+// Verifica se a data da doacao e valida
+void Doacao::ValidarData(const std::string& data){
+    if(!dataValida(data))
+        throw DadoInvalidoException(
+            "Data invalida. Use o formato dd/mm/aaaa."
+        );
 
-            if(!dataEhHoje(data))
-                throw DadoInvalidoException("A data deve corresponder ao dia em que a doacao esta sendo realizada.");
-
-            break;
-        }catch(const DadoInvalidoException &e){
-            std::cout << e.what() << std::endl;
-            std::cout << "Digite outra data: ";
-            std::cin >> data;
-        }
-    }
+    if(dataEhFutura(data))
+        throw DadoInvalidoException(
+            "A data da doacao nao pode ser futura."
+        );
 }
 
-// Verifica se o valor da doação é válido
-void Doacao::ValidarValor(double &valor){
-    while(true){
-        try{
-            if(!(std::cin >> valor))
-                throw DadoInvalidoException("Valor invalido.");
-
-            if(valor <= 0)
-                throw DadoInvalidoException("O valor deve ser maior que zero.");
-
-            break;
-        }
-        catch(const DadoInvalidoException& e){
-            std::cout << e.what() << std::endl;
-            std::cin.clear();
-            std::cin.ignore(1000, '\n');
-            std::cout << "Digite novamente: ";
-        }
-    }
+// Verifica se o valor da doacao e valido
+void Doacao::ValidarValor(double valor){
+    if(valor <= 0)
+        throw DadoInvalidoException(
+            "O valor deve ser maior que zero."
+        );
 }
 
-// Verifica se o item da doação foi informado
-void ValidarItem(std::string &item){
-    while(true){
-        try{
-            // Lança uma exceção caso o item esteja vazio
-            if(item.empty())
-                throw DadoInvalidoException("O item nao pode ser vazio!");
-
-            break;
-        // Captura a exceção, exibe a mensagem e solicita um novo item
-        }catch(const DadoInvalidoException &e){
-            std::cout << e.what() << std::endl;
-            std::cout << "Digite outro item: ";
-            std::getline(std::cin >> std::ws, item);
-        }
-    }
+// Verifica se o item da doacao foi informado
+void Doacao::ValidarItem(const std::string& item){
+    if(item.empty())
+        throw DadoInvalidoException(
+            "O item nao pode ser vazio!"
+        );
 }
 
-// Verifica se a quantidade de itens doados é válida
-void ValidarQuantidade(int &quantidade){
-    while(quantidade <= 0){
-        std::cout << "A quantidade deve ser maior que zero. Digite novamente: ";
-        std::cin >> quantidade;
-
-        if(std::cin.fail()){
-            std::cin.clear();
-            std::cin.ignore(1000, '\n');
-            quantidade = 0;
-            std::cout << "Quantidade invalida. ";
-        }
-    }
+// Verifica se a quantidade de itens doados e valida
+void Doacao::ValidarQuantidade(int quantidade){
+    if(quantidade <= 0)
+        throw DadoInvalidoException(
+            "A quantidade deve ser maior que zero."
+        );
 }
 
 // Construtor para doações monetárias
 Doacao::Doacao(double valor, std::string data) {
     // Verifica se o valor e data inseridos são válidos
-    if(valor <= 0)
-        throw DadoInvalidoException("O valor deve ser maior que zero.");
+    ValidarValor(valor);
     ValidarData(data);
 
     // Atribui os dados validados aos atributos da classe

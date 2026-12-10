@@ -8,20 +8,9 @@
 int RegistroMedico::codigo = 1;
 
 // Verifica se a descrição do tratamento é válida
-void ValidarDescricao(std::string &descricaoTratamento){
-    while(true){
-        try{
-            // Lança uma exceção se a descrição do tratamento for vazia
-            if(descricaoTratamento.empty())
-                throw DadoInvalidoException("A descricao do tratamento nao pode ser vazia");
-
-            break;
-        // Captura a exceção, exibe a mensagem e solicita uma nova descrição do tratamento
-        }catch(const DadoInvalidoException &e){
-            std::cout << e.what() << std::endl;
-            std::cout << "Digite outra descricao: ";
-            std::getline(std::cin >> std::ws, descricaoTratamento);
-        }
+void RegistroMedico::ValidarDescricao(const std::string& descricaoTratamento){
+    if(descricaoTratamento.empty()){
+        throw DadoInvalidoException("A descricao do tratamento nao pode ser vazia.");
     }
 }
 
@@ -82,22 +71,13 @@ static bool DataMedicaFutura(const std::string& data){
 }
 
 // Valida a data do registro medico
-void RegistroMedico::ValidarData(std::string &data){
-    while(true){
-        try{
-            if(!DataMedicaValida(data))
-                throw DadoInvalidoException("Data invalida. Use o formato dd/mm/aaaa.");
+void RegistroMedico::ValidarData(const std::string& data){
+    if(!DataMedicaValida(data)){
+        throw DadoInvalidoException("Data invalida. Use o formato dd/mm/aaaa.");
+    }
 
-            if(DataMedicaFutura(data))
-                throw DadoInvalidoException("A data do registro medico nao pode ser futura.");
-
-            break;
-        }
-        catch(const DadoInvalidoException &e){
-            std::cout << e.what() << std::endl;
-            std::cout << "Digite outra data: ";
-            std::getline(std::cin >> std::ws, data);
-        }
+    if(DataMedicaFutura(data)){
+        throw DadoInvalidoException("A data do registro medico nao pode ser futura.");
     }
 }
 
